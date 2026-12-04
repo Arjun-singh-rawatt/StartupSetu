@@ -7,5 +7,5 @@
 - [x] Task: New shell: `App.jsx`, `Sidebar.jsx`, `Navbar.jsx` with the Section 6 menus, route guard, role dashboards with **Next action** cards (stubs reading real data), shrunk landing.
 - [x] Task: Hash-chained audit core + `GET /api/audit`, `GET /api/audit/verify`; every mutation path routed through `mutate` + audit.
 - [x] Task: Delete everything listed under "Delete" in Section 6 that Phase 1 makes obsolete (Admin, AuthModal, LoginPage, chatbot, search bar, fake footer text).
-- [ ] Task: Test harness: temp-store helper, app factory, `npm test` runs API tests; first tests: session/RBAC (wrong role → 403), store atomicity + restart persistence, audit chain verify + tamper detection.
-- [ ] Task: Phase 1 Verification & CodeRabbit Gate (GSD `gsd-verify-work` against Accept criteria + CodeRabbit review).
+- [x] Task: Test harness: temp-store helper, app factory, `npm test` runs API tests; first tests: session/RBAC (wrong role → 403), store atomicity + restart persistence, audit chain verify + tamper detection.
+- [x] Task: Phase 1 Verification & CodeRabbit Gate (GSD `gsd-verify-work` against Accept criteria + CodeRabbit review).

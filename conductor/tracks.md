@@ -1,7 +1,7 @@
 # Tracks Registry
 
 ---
-- [ ] **Track: Phase 1 — Foundation, entry flow, shell**
+- [x] **Track: Phase 1 — Foundation, entry flow, shell**
   *Link: [./tracks/phase1_foundation_20261205/index.md](./tracks/phase1_foundation_20261205/index.md)*
 
 ---

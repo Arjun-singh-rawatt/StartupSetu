@@ -1,7 +1,7 @@
 # StartupSetu Progress Tracker
 
 ## NEXT
-Phase 1, Task 8 — Create test harness (`tests/helpers/tempStore.js`, `vitest.config.js`), write Phase 1 API tests (session/RBAC, store atomicity + restart persistence, audit verify + tamper detection), run `npm test`, and run Phase 1 Gate.
+Phase 2, Task 1 — Challenge routes + AI Challenge Builder (AI adapter, three modes) + publish; Officer *Create Challenge* page rebuilt.
 
 ## DONE
 - [setup] Initialized `docs/PROGRESS.md`, `.agents/rules/startupsetu.md`, Conductor context + Phases 1–5 tracks, and branch `build/startupsetu-v1`.
@@ -9,6 +9,7 @@ Phase 1, Task 8 — Create test harness (`tests/helpers/tempStore.js`, `vitest.c
 - [phase-1/task-2,6] Implemented `server/config.js`, `server/domain/auditChain.js`, `server/store/store.js` (atomic tmp+rename + serialized queue + auto-seed), `server/data/.seed.json`, `seed-uploads/`, `scripts/seed-reset.js`, and `server/routes/audit.js`.
 - [phase-1/task-3] Implemented `server/middleware/errors.js`, `demoAuth.js`, `requireRole.js`, `server/routes/demo.js`, `server/index.js` (`createApp`), `src/api/client.js`, `src/api/useApi.js`, and `src/components/Toast.jsx`.
 - [phase-1/task-4,5,7] Built `WelcomePage.jsx`, `App.jsx`, `Navbar.jsx`, `Sidebar.jsx`, `NextActionCard.jsx`, `GuidedDemoPanel.jsx`, `StatusBadge.jsx`, `EmptyState.jsx`, `RoleDashboardStub.jsx`; deleted obsolete root UI files; verified `npm run build`.
+- [phase-1/task-8] Added `vitest.config.js`, `tests/helpers/tempStore.js`, and `tests/api/phase1.test.js` (5/5 API tests green: personas, 4-role sessions, RBAC 401/403, concurrent writes + restart persistence, audit tamper detection).
 
 ## DECISIONS
 - **GSD workflow:** Execute each phase in clean-context waves (`gsd-execute-phase` / `gsd-plan-phase` per task or small task group) and verify each phase against its Section 9 Accept criteria (`gsd-verify-work`).
@@ -21,4 +22,4 @@ Phase 1, Task 8 — Create test harness (`tests/helpers/tempStore.js`, `vitest.c
 - **CodeRabbit local CLI:** `start_code_review` MCP authorization works, but `coderabbit` CLI requires WSL `unzip` + `coderabbit auth login` before local review execution.
 
 ## RESUME HERE
-Phase 1 Tasks 4, 5, 7 committed. Next: Wave 5 (Task 8 test harness + Phase 1 API tests + Phase 1 Gate).
+Phase 1 complete and tagged `phase-1-done` on `build/startupsetu-v1`. Awaiting `"continue"` to start Phase 2 Task 1 (Challenge routes + AI Challenge Builder).
