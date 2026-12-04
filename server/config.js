@@ -13,5 +13,27 @@ export function getConfig() {
     geminiApiKey: process.env.GEMINI_API_KEY || '',
     geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
     demoMode: (process.env.DEMO_MODE ?? 'true') === 'true',
+    aiWeights: {
+      capability: 0.35,
+      relevance: 0.30,
+      innovation: 0.15,
+      suitability: 0.20,
+    },
+    rubricMax: {
+      technical: 30,
+      innovation: 20,
+      feasibility: 20,
+      costEffectiveness: 15,
+      impact: 15,
+    },
+    uploadMaxBytes: 5 * 1024 * 1024,
+    allowedMimes: [
+      'application/pdf',
+      'text/plain',
+      'text/csv',
+      'application/csv',
+      'image/png',
+      'image/jpeg',
+    ],
   };
 }
