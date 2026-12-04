@@ -5,7 +5,7 @@
   *Link: [./tracks/phase1_foundation_20261205/index.md](./tracks/phase1_foundation_20261205/index.md)*
 
 ---
-- [ ] **Track: Phase 2 — Challenge → Application → Eligibility → Evaluation → Selection**
+- [x] **Track: Phase 2 — Challenge → Application → Eligibility → Evaluation → Selection**
   *Link: [./tracks/phase2_challenge_selection_20261205/index.md](./tracks/phase2_challenge_selection_20261205/index.md)*
 
 ---

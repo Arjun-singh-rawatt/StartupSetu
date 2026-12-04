@@ -6,5 +6,5 @@
 - [x] Task: `ai/` matching + `matching.js` composite + caching + modes + mock fixtures; Applicants page (ranked, AI explanation panel, mode badge, Ineligible tab with reasons).
 - [x] Task: Evaluator *Queue* + scoring form (rubric + COI checkbox) + *My Evaluations*; officer sees evaluations after refresh.
 - [x] Task: Shortlist + Select (override justification rule); on select: other proposals → `NotSelected`, challenge → `PilotStage`, **pilot auto-created** with milestone template from the challenge.
-- [ ] Task: API tests (Section 10 steps 1–5 + negatives N1–N5).
-- [ ] Task: Phase 2 Verification, CodeRabbit Gate, and tag `phase-2-done`.
+- [x] Task: API tests (Section 10 steps 1–5 + negatives N1–N5).
+- [x] Task: Phase 2 Verification, CodeRabbit Gate, and tag `phase-2-done`.
