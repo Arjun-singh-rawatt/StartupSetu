@@ -7,6 +7,9 @@ import { demoAuth } from './middleware/demoAuth.js';
 import { errorHandler, notFoundHandler } from './middleware/errors.js';
 import { createDemoRouter } from './routes/demo.js';
 import { createAuditRouter } from './routes/audit.js';
+import { createChallengesRouter } from './routes/challenges.js';
+import { createStartupsRouter } from './routes/startups.js';
+import { createProposalsRouter } from './routes/proposals.js';
 
 export function createApp() {
   const app = express();
@@ -19,6 +22,9 @@ export function createApp() {
 
   app.use('/api/demo', createDemoRouter());
   app.use('/api/audit', demoAuth, createAuditRouter());
+  app.use('/api/challenges', demoAuth, createChallengesRouter());
+  app.use('/api/startups', demoAuth, createStartupsRouter());
+  app.use('/api/proposals', demoAuth, createProposalsRouter());
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);
