@@ -1,0 +1,4 @@
+StartupSetu Pilot Evidence Sample
+Pilot: pl-active-1 (Smart Drain Sensor Grid)
+Milestone: ms-1 (Hardware & Sensor Deployment)
+Reading Summary: 42 sensors deployed across Zone-A; 99.2% uptime over 14 days.

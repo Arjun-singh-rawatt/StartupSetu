@@ -1,0 +1,338 @@
+{
+  "departments": [
+    {
+      "id": "dept-mohua",
+      "name": "Ministry of Housing & Urban Affairs (MoHUA)",
+      "shortName": "MoHUA",
+      "officerName": "Rajesh Kumar, IAS"
+    },
+    {
+      "id": "dept-jal",
+      "name": "Ministry of Jal Shakti",
+      "shortName": "Jal Shakti",
+      "officerName": "Ananya Sharma, IAS"
+    }
+  ],
+  "startups": [
+    {
+      "id": "st-alpha",
+      "name": "JalSense Robotics",
+      "dpiitRecognised": true,
+      "incorporationYear": 2021,
+      "annualTurnover": 240,
+      "certifications": ["ISO-9001", "CERT-IN"],
+      "sectors": ["Urban Water", "IoT", "Smart Cities"],
+      "teamSize": 28,
+      "priorGovWork": 3,
+      "profileText": "AI-powered ultrasonic stormwater drain sensors and predictive flood-alert telemetry for municipal corporations.",
+      "website": "https://jalsense.example.in"
+    },
+    {
+      "id": "st-beta",
+      "name": "AquaPulse Labs",
+      "dpiitRecognised": true,
+      "incorporationYear": 2025,
+      "annualTurnover": 18,
+      "certifications": ["ISO-9001", "CERT-IN"],
+      "sectors": ["Urban Water", "CleanTech"],
+      "teamSize": 9,
+      "priorGovWork": 0,
+      "profileText": "Low-cost LoRaWAN water-logging and sewer-overflow early warning nodes built for rapid municipal deployment.",
+      "website": "https://aquapulse.example.in"
+    },
+    {
+      "id": "st-gamma",
+      "name": "UrbanGrid Systems",
+      "dpiitRecognised": false,
+      "incorporationYear": 2020,
+      "annualTurnover": 190,
+      "certifications": ["ISO-9001"],
+      "sectors": ["Urban Water", "Analytics"],
+      "teamSize": 22,
+      "priorGovWork": 2,
+      "profileText": "GIS-based municipal asset mapping and drainage network simulation platform.",
+      "website": "https://urbangrid.example.in"
+    },
+    {
+      "id": "st-delta",
+      "name": "VayuFlow Tech",
+      "dpiitRecognised": false,
+      "incorporationYear": 2022,
+      "annualTurnover": 150,
+      "certifications": ["ISO-9001", "CERT-IN"],
+      "sectors": ["Urban Water", "Sensors"],
+      "teamSize": 18,
+      "priorGovWork": 1,
+      "profileText": "Solar-powered ultrasonic level gauges with automated ward-level alert dashboards.",
+      "website": "https://vayuflow.example.in"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "ch-1",
+      "departmentId": "dept-mohua",
+      "title": "Smart Stormwater Drain Monitoring & Flood Early Warning",
+      "problem": "Municipalities lack real-time visibility into clogged stormwater drains during monsoon peaks, causing delayed desilting and urban flooding.",
+      "sector": "Urban Water",
+      "budgetMax": 4500000,
+      "durationWeeks": 16,
+      "kpis": [
+        { "id": "kpi-1", "name": "Sensor Uptime", "unit": "%", "baseline": 80, "target": 98, "direction": "higher" },
+        { "id": "kpi-2", "name": "Alert Lead Time", "unit": "minutes", "baseline": 10, "target": 45, "direction": "higher" },
+        { "id": "kpi-3", "name": "False Positive Rate", "unit": "%", "baseline": 15, "target": 3, "direction": "lower" }
+      ],
+      "eligibility": {
+        "requiredCertifications": ["ISO-9001", "CERT-IN"],
+        "minYearsOperation": 2,
+        "minTurnover": 50,
+        "mandatory": ["Registered Indian entity", "Field-deployable hardware"],
+        "exemptionsAllowed": {
+          "dpiitWaivesExperience": true,
+          "dpiitWaivesTurnover": true
+        }
+      },
+      "milestoneTemplate": [
+        { "name": "Hardware & Sensor Deployment", "amount": 1500000, "dueWeek": 4 },
+        { "name": "Live Telemetry & Alert Calibration", "amount": 1500000, "dueWeek": 10 },
+        { "name": "Final Municipal Acceptance & Handover", "amount": 1500000, "dueWeek": 16 }
+      ],
+      "status": "Published",
+      "createdBy": "dept-mohua",
+      "createdAt": "2026-10-15T10:00:00.000Z"
+    },
+    {
+      "id": "ch-hist-1",
+      "departmentId": "dept-mohua",
+      "title": "Automated Streetlight Fault Telemetry",
+      "problem": "Manual reporting of streetlight outages delays urban safety repairs by 5-7 days.",
+      "sector": "Smart Cities",
+      "budgetMax": 3000000,
+      "durationWeeks": 12,
+      "kpis": [
+        { "id": "kpi-h1", "name": "Fault Detection Latency", "unit": "minutes", "baseline": 4320, "target": 15, "direction": "lower" },
+        { "id": "kpi-h2", "name": "Node Uptime", "unit": "%", "baseline": 85, "target": 99, "direction": "higher" }
+      ],
+      "eligibility": {
+        "requiredCertifications": ["ISO-9001"],
+        "minYearsOperation": 2,
+        "minTurnover": 50,
+        "mandatory": ["Registered Indian entity"],
+        "exemptionsAllowed": { "dpiitWaivesExperience": true, "dpiitWaivesTurnover": true }
+      },
+      "milestoneTemplate": [
+        { "name": "Controller Rollout", "amount": 1500000, "dueWeek": 6 },
+        { "name": "Citywide SLA Verification", "amount": 1500000, "dueWeek": 12 }
+      ],
+      "status": "Closed",
+      "createdBy": "dept-mohua",
+      "createdAt": "2026-06-01T10:00:00.000Z"
+    },
+    {
+      "id": "ch-active-1",
+      "departmentId": "dept-mohua",
+      "title": "Smart Drain Sensor Grid — Ward 14 Pilot",
+      "problem": "High-frequency water-level telemetry needed in flood-prone Ward 14.",
+      "sector": "Urban Water",
+      "budgetMax": 3000000,
+      "durationWeeks": 12,
+      "kpis": [
+        { "id": "kpi-a1", "name": "Sensor Uptime", "unit": "%", "baseline": 82, "target": 98, "direction": "higher" },
+        { "id": "kpi-a2", "name": "Water Level Accuracy", "unit": "cm error", "baseline": 5, "target": 1, "direction": "lower" }
+      ],
+      "eligibility": {
+        "requiredCertifications": ["ISO-9001", "CERT-IN"],
+        "minYearsOperation": 2,
+        "minTurnover": 50,
+        "mandatory": ["Registered Indian entity"],
+        "exemptionsAllowed": { "dpiitWaivesExperience": true, "dpiitWaivesTurnover": true }
+      },
+      "milestoneTemplate": [
+        { "name": "Hardware & Sensor Deployment", "amount": 1500000, "dueWeek": 4 },
+        { "name": "Monsoon Stress Test & Handover", "amount": 1500000, "dueWeek": 12 }
+      ],
+      "status": "PilotStage",
+      "createdBy": "dept-mohua",
+      "createdAt": "2026-09-01T10:00:00.000Z"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "pr-hist-1",
+      "challengeId": "ch-hist-1",
+      "startupId": "st-alpha",
+      "solutionTitle": "LumenMesh Smart Feeder Nodes",
+      "proposedSolution": "NB-IoT feeder pillar controllers with real-time current-draw anomaly alerts.",
+      "budgetAsk": 2800000,
+      "timelineWeeks": 12,
+      "documents": [],
+      "status": "Selected",
+      "eligibility": { "eligible": true, "rules": [] },
+      "aiMatch": null,
+      "evaluations": [],
+      "shortlisted": true,
+      "selection": { "by": "dept-mohua", "at": "2026-06-20T10:00:00.000Z", "justification": "Top ranked", "overrodeAiRank": false }
+    },
+    {
+      "id": "pr-active-1",
+      "challengeId": "ch-active-1",
+      "startupId": "st-alpha",
+      "solutionTitle": "JalSense Ward-14 Ultrasonic Grid",
+      "proposedSolution": "42 ultrasonic drain nodes with solar backup and 5-minute telemetry.",
+      "budgetAsk": 2900000,
+      "timelineWeeks": 12,
+      "documents": [],
+      "status": "Selected",
+      "eligibility": { "eligible": true, "rules": [] },
+      "aiMatch": null,
+      "evaluations": [],
+      "shortlisted": true,
+      "selection": { "by": "dept-mohua", "at": "2026-09-15T10:00:00.000Z", "justification": "Top ranked", "overrodeAiRank": false }
+    }
+  ],
+  "pilots": [
+    {
+      "id": "pl-hist-1",
+      "challengeId": "ch-hist-1",
+      "proposalId": "pr-hist-1",
+      "startupId": "st-alpha",
+      "departmentId": "dept-mohua",
+      "title": "Automated Streetlight Fault Telemetry",
+      "status": "Decided",
+      "milestones": [
+        {
+          "id": "ms-h1",
+          "name": "Controller Rollout",
+          "amount": 1400000,
+          "dueWeek": 6,
+          "status": "PaymentReleased",
+          "submission": { "submittedAt": "2026-07-15T10:00:00.000Z", "note": "All 120 feeder nodes installed.", "evidenceIds": [], "kpiReadingIds": [] },
+          "validation": { "by": "val-1", "at": "2026-07-18T10:00:00.000Z", "outcome": "Validated", "reasons": [], "checklist": { "evidenceIntegrity": true, "kpiReviewed": true, "scopeMet": true } },
+          "payment": { "releasedBy": "dept-mohua", "at": "2026-07-20T10:00:00.000Z", "ref": "PFMS-2026-001", "amount": 1400000 }
+        },
+        {
+          "id": "ms-h2",
+          "name": "Citywide SLA Verification",
+          "amount": 1400000,
+          "dueWeek": 12,
+          "status": "PaymentReleased",
+          "submission": { "submittedAt": "2026-08-25T10:00:00.000Z", "note": "30-day SLA report verified.", "evidenceIds": [], "kpiReadingIds": [] },
+          "validation": { "by": "val-1", "at": "2026-08-28T10:00:00.000Z", "outcome": "Validated", "reasons": [], "checklist": { "evidenceIntegrity": true, "kpiReviewed": true, "scopeMet": true } },
+          "payment": { "releasedBy": "dept-mohua", "at": "2026-08-30T10:00:00.000Z", "ref": "PFMS-2026-002", "amount": 1400000 }
+        }
+      ],
+      "kpiReadings": [
+        { "id": "kp-h1", "kpiId": "kpi-h1", "milestoneId": "ms-h2", "value": 9, "recordedAt": "2026-08-24T10:00:00.000Z", "reviewed": true, "reviewNote": "Verified against municipal log" },
+        { "id": "kp-h2", "kpiId": "kpi-h2", "milestoneId": "ms-h2", "value": 99.4, "recordedAt": "2026-08-24T10:00:00.000Z", "reviewed": true, "reviewNote": "Verified against uptime log" }
+      ],
+      "decision": {
+        "outcome": "Scale",
+        "justification": "Exceeded both latency and uptime KPIs across 120 feeder zones.",
+        "by": "dept-mohua",
+        "at": "2026-09-01T10:00:00.000Z"
+      }
+    },
+    {
+      "id": "pl-active-1",
+      "challengeId": "ch-active-1",
+      "proposalId": "pr-active-1",
+      "startupId": "st-alpha",
+      "departmentId": "dept-mohua",
+      "title": "Smart Drain Sensor Grid — Ward 14 Pilot",
+      "status": "Active",
+      "milestones": [
+        {
+          "id": "ms-1",
+          "name": "Hardware & Sensor Deployment",
+          "amount": 1450000,
+          "dueWeek": 4,
+          "status": "Submitted",
+          "submission": {
+            "submittedAt": "2026-11-12T10:00:00.000Z",
+            "note": "Deployed 42 ultrasonic drain sensors in Ward 14; attached deployment report and sensor CSV.",
+            "evidenceIds": ["evd-valid-1", "evd-mismatch-1"],
+            "kpiReadingIds": ["kp-a1", "kp-a2"]
+          },
+          "validation": null,
+          "payment": null,
+          "history": []
+        },
+        {
+          "id": "ms-2",
+          "name": "Monsoon Stress Test & Handover",
+          "amount": 1450000,
+          "dueWeek": 12,
+          "status": "Pending",
+          "submission": null,
+          "validation": null,
+          "payment": null,
+          "history": []
+        }
+      ],
+      "kpiReadings": [
+        { "id": "kp-a1", "kpiId": "kpi-a1", "milestoneId": "ms-1", "value": 99.2, "recordedAt": "2026-11-11T10:00:00.000Z", "reviewed": false },
+        { "id": "kp-a2", "kpiId": "kpi-a2", "milestoneId": "ms-1", "value": 0.9, "recordedAt": "2026-11-11T10:00:00.000Z", "reviewed": false }
+      ],
+      "decision": null
+    }
+  ],
+  "evidences": [
+    {
+      "id": "evd-valid-1",
+      "pilotId": "pl-active-1",
+      "milestoneId": "ms-1",
+      "originalName": "pilot-report-sample.txt",
+      "storedName": "pilot-report-sample.txt",
+      "mime": "text/plain",
+      "size": 205,
+      "sha256": "677c1eabd664f7df6b8b87778e6b4dfb654fb8582fdc6ae8d886eed75d12e35d",
+      "uploadedBy": "st-alpha",
+      "uploadedAt": "2026-11-12T09:50:00.000Z"
+    },
+    {
+      "id": "evd-mismatch-1",
+      "pilotId": "pl-active-1",
+      "milestoneId": "ms-1",
+      "originalName": "tampered-sensor-log.csv",
+      "storedName": "tampered-sensor-log.csv",
+      "mime": "text/csv",
+      "size": 122,
+      "sha256": "deadbeef00000000000000000000000000000000000000000000000000000000",
+      "uploadedBy": "st-alpha",
+      "uploadedAt": "2026-11-12T09:55:00.000Z"
+    }
+  ],
+  "catalogEntries": [
+    {
+      "id": "cat-1",
+      "pilotId": "pl-hist-1",
+      "departmentId": "dept-mohua",
+      "startupId": "st-alpha",
+      "startupName": "JalSense Robotics",
+      "title": "Automated Streetlight Fault Telemetry",
+      "sector": "Smart Cities",
+      "summary": "NB-IoT feeder pillar controllers reducing streetlight outage detection from 72 hours to 9 minutes with 99.4% uptime.",
+      "kpiOutcomes": [
+        { "name": "Fault Detection Latency", "target": "15 minutes", "achieved": "9 minutes" },
+        { "name": "Node Uptime", "target": "99%", "achieved": "99.4%" }
+      ],
+      "cost": 2800000,
+      "validatedBy": "val-1",
+      "createdAt": "2026-09-01T10:00:00.000Z"
+    }
+  ],
+  "adoptionRequests": [],
+  "auditLog": [
+    {
+      "seq": 1,
+      "ts": "2026-11-01T09:00:00.000Z",
+      "actorRole": "system",
+      "actorId": "seed",
+      "action": "SEED_INITIALIZED",
+      "entityType": "system",
+      "entityId": "seed",
+      "details": { "version": "1.0" },
+      "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "cd63eeb3838d182231aca523b5fb6cfdaf32bc1eac7e39cdf0ed8983da08e3db"
+    }
+  ]
+}

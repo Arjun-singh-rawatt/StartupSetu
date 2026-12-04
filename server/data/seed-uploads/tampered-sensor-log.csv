@@ -1,0 +1,3 @@
+timestamp,node_id,water_level_cm,uptime_pct
+2026-11-10T08:00:00Z,node-01,18.4,99.5
+2026-11-10T09:00:00Z,node-02,19.1,99.1

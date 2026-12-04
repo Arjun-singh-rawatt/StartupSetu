@@ -2,3 +2,7 @@
 node_modules
 dist
 *.zip
+.env
+server/data/store.json
+server/data/store.json.tmp
+server/data/uploads/
