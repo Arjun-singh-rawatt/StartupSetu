@@ -5,6 +5,12 @@ import { Sidebar, ROLE_MENUS } from './components/Sidebar.jsx';
 import { GuidedDemoPanel } from './components/GuidedDemoPanel.jsx';
 import { WelcomePage } from './pages/WelcomePage.jsx';
 import { RoleDashboardView } from './pages/RoleDashboardStub.jsx';
+import { CreateChallengePage } from './pages/CreateChallengePage.jsx';
+import { ApplicantsPage } from './pages/ApplicantsPage.jsx';
+import { DiscoverChallengesPage } from './pages/DiscoverChallengesPage.jsx';
+import { MyApplicationsPage } from './pages/MyApplicationsPage.jsx';
+import { StartupProfilePage } from './pages/StartupProfilePage.jsx';
+import { EvaluatorPages } from './pages/EvaluatorPages.jsx';
 import { getDemoSession, setDemoSession, clearDemoSession } from './api/client.js';
 import { useApi } from './api/useApi.js';
 
@@ -13,7 +19,7 @@ function AppShell() {
   const [activeTab, setActiveTab] = useState('');
   const [showDemoGuide, setShowDemoGuide] = useState(false);
 
-  const { data: meData, loading, error } = useApi('/api/demo/me', {
+  const { data: meData, loading, error, refetch: refetchMe } = useApi('/api/demo/me', {
     enabled: Boolean(session?.token),
     deps: [session?.token],
     silent: true,
@@ -57,6 +63,43 @@ function AppShell() {
   const menu = ROLE_MENUS[actor.role] || [];
   const safeTab = menu.some((m) => m.id === activeTab) ? activeTab : menu[0]?.id || '';
 
+  function renderContent() {
+    if (loading && !meData) {
+      return <div className="text-sm text-slate-500 py-8">Loading workspace...</div>;
+    }
+    if (actor.role === 'officer') {
+      if (safeTab === 'create-challenge') {
+        return <CreateChallengePage onCreated={() => { refetchMe(); setActiveTab('applicants'); }} />;
+      }
+      if (safeTab === 'applicants') {
+        return <ApplicantsPage />;
+      }
+    }
+    if (actor.role === 'startup') {
+      if (safeTab === 'discover') {
+        return <DiscoverChallengesPage onApplied={() => { refetchMe(); setActiveTab('my-applications'); }} />;
+      }
+      if (safeTab === 'my-applications') {
+        return <MyApplicationsPage />;
+      }
+      if (safeTab === 'profile') {
+        return <StartupProfilePage />;
+      }
+    }
+    if (actor.role === 'evaluator') {
+      if (safeTab === 'evaluation-queue') return <EvaluatorPages mode="queue" personaId={actor.personaId} />;
+      if (safeTab === 'my-evaluations') return <EvaluatorPages mode="mine" personaId={actor.personaId} />;
+    }
+
+    return (
+      <RoleDashboardView
+        meData={meData || { actor }}
+        activeTab={safeTab}
+        onNavigate={setActiveTab}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
       <Navbar
@@ -73,17 +116,7 @@ function AppShell() {
       <div className="flex flex-1 min-h-0">
         <Sidebar role={actor.role} activeTab={safeTab} onSelectTab={setActiveTab} />
         <main className="flex-1 p-6 overflow-y-auto">
-          <div className="max-w-6xl mx-auto">
-            {loading && !meData ? (
-              <div className="text-sm text-slate-500 py-8">Loading workspace...</div>
-            ) : (
-              <RoleDashboardView
-                meData={meData || { actor }}
-                activeTab={safeTab}
-                onNavigate={setActiveTab}
-              />
-            )}
-          </div>
+          <div className="max-w-6xl mx-auto">{renderContent()}</div>
         </main>
       </div>
     </div>
