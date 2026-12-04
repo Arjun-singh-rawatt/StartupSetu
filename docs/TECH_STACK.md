@@ -14,7 +14,7 @@ All library APIs and versions verified via Context7 and `package.json`.
 | Frontend | `vite` + `@vitejs/plugin-react` | `^5.2.11` / `^4.3.0` | Dev server (`/api` proxy) & build | `/vitejs/vite` |
 | Frontend | `tailwindcss` | `^3.4.3` | Utility-first styling | — |
 | Frontend | `lucide-react` | `^0.380.0` | Icons | — |
-| Frontend | `recharts` | `^2.12.7` | Pilot KPI charts | — |
+| Frontend | `recharts` | `^2.12.7` | Pilot KPI charts (`ResponsiveContainer`, `BarChart`) | `/recharts/recharts` |
 | Testing | `vitest` | `^2.1.9` | Unit & API test runner (Vite 5 compatible) | `/vitest-dev/vitest` |
 | Testing | `supertest` | `^7.3.2` | HTTP assertions against `createApp()` | `/forwardemail/supertest` |
 | E2E (Phase 5) | `@playwright/test` | TBD (Phase 5) | Single headless Chromium, `workers: 1` | `/microsoft/playwright` |
