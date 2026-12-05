@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { ToastProvider } from './components/Toast.jsx';
 import { Navbar } from './components/Navbar.jsx';
 import { Sidebar, ROLE_MENUS } from './components/Sidebar.jsx';
@@ -13,6 +13,10 @@ import { StartupProfilePage } from './pages/StartupProfilePage.jsx';
 import { EvaluatorPages } from './pages/EvaluatorPages.jsx';
 import { getDemoSession, setDemoSession, clearDemoSession } from './api/client.js';
 import { useApi } from './api/useApi.js';
+
+const MyPilotPage = lazy(() => import('./pages/MyPilotPage.jsx').then((module) => ({ default: module.MyPilotPage })));
+const OfficerPilotsPage = lazy(() => import('./pages/OfficerPilotsPage.jsx').then((module) => ({ default: module.OfficerPilotsPage })));
+const ValidatorPilotsPage = lazy(() => import('./pages/ValidatorPilotsPage.jsx').then((module) => ({ default: module.ValidatorPilotsPage })));
 
 function AppShell() {
   const [session, setSession] = useState(() => getDemoSession());
@@ -74,6 +78,9 @@ function AppShell() {
       if (safeTab === 'applicants') {
         return <ApplicantsPage />;
       }
+      if (safeTab === 'pilots') {
+        return <OfficerPilotsPage />;
+      }
     }
     if (actor.role === 'startup') {
       if (safeTab === 'discover') {
@@ -85,10 +92,16 @@ function AppShell() {
       if (safeTab === 'profile') {
         return <StartupProfilePage />;
       }
+      if (safeTab === 'my-pilot') {
+        return <MyPilotPage />;
+      }
     }
     if (actor.role === 'evaluator') {
       if (safeTab === 'evaluation-queue') return <EvaluatorPages mode="queue" personaId={actor.personaId} />;
       if (safeTab === 'my-evaluations') return <EvaluatorPages mode="mine" personaId={actor.personaId} />;
+    }
+    if (actor.role === 'validator' && safeTab === 'assigned-pilots') {
+      return <ValidatorPilotsPage />;
     }
 
     return (
@@ -116,7 +129,11 @@ function AppShell() {
       <div className="flex flex-1 min-h-0">
         <Sidebar role={actor.role} activeTab={safeTab} onSelectTab={setActiveTab} />
         <main className="flex-1 p-6 overflow-y-auto">
-          <div className="max-w-6xl mx-auto">{renderContent()}</div>
+          <div className="max-w-6xl mx-auto">
+            <Suspense fallback={<div className="text-sm text-slate-500 py-8">Loading pilot workspace...</div>}>
+              {renderContent()}
+            </Suspense>
+          </div>
         </main>
       </div>
     </div>

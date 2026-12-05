@@ -68,11 +68,25 @@ export async function apiRequest(url, options = {}) {
   if (!res.ok) {
     const message = data?.error || `Request failed (${res.status})`;
     const code = data?.code || 'API_ERROR';
-    if (!options.silent && [401, 403, 409, 400, 500].includes(res.status)) {
+    if (!options.silent && [400, 401, 403, 409, 413, 415, 500].includes(res.status)) {
       emitToast('error', message);
     }
     throw new ApiError(res.status, code, message, data?.details || null);
   }
 
   return data;
+}
+
+export async function apiFileRequest(url) {
+  const session = getDemoSession();
+  const res = await fetch(url, {
+    headers: session?.token ? { Authorization: `Bearer ${session.token}` } : {},
+  });
+  if (!res.ok) {
+    const data = (res.headers.get('content-type') || '').includes('application/json') ? await res.json() : null;
+    const message = data?.error || `File request failed (${res.status})`;
+    emitToast('error', message);
+    throw new ApiError(res.status, data?.code || 'API_ERROR', message);
+  }
+  return res.blob();
 }

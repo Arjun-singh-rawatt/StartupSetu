@@ -10,6 +10,8 @@ import { createAuditRouter } from './routes/audit.js';
 import { createChallengesRouter } from './routes/challenges.js';
 import { createStartupsRouter } from './routes/startups.js';
 import { createProposalsRouter } from './routes/proposals.js';
+import { createPilotsRouter } from './routes/pilots.js';
+import { createEvidenceRouter } from './routes/evidence.js';
 
 export function createApp() {
   const app = express();
@@ -25,6 +27,8 @@ export function createApp() {
   app.use('/api/challenges', demoAuth, createChallengesRouter());
   app.use('/api/startups', demoAuth, createStartupsRouter());
   app.use('/api/proposals', demoAuth, createProposalsRouter());
+  app.use('/api/pilots', demoAuth, createPilotsRouter());
+  app.use('/api/evidence', demoAuth, createEvidenceRouter());
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);
