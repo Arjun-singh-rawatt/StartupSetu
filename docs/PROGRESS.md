@@ -1,7 +1,7 @@
 # StartupSetu Progress Tracker
 
 ## NEXT
-Phase 3, Task 1 — Pilot + milestone routes; Startup *My Pilot* and Officer *Pilots* detail pages with milestones and KPI chart.
+Phase 3, Task 7 - Phase 3 acceptance verification, CodeRabbit review gate, and `phase-3-done` tag.
 
 ## DONE
 - [setup] Initialized `docs/PROGRESS.md`, `.agents/rules/startupsetu.md`, Conductor context + Phases 1–5 tracks, and branch `build/startupsetu-v1`.
@@ -11,15 +11,24 @@ Phase 3, Task 1 — Pilot + milestone routes; Startup *My Pilot* and Officer *Pi
 - [phase-2/wave-4] Built `CreateChallengePage.jsx`, `ApplicantsPage.jsx`, `DiscoverChallengesPage.jsx`, `MyApplicationsPage.jsx`, `StartupProfilePage.jsx`, `EvaluatorPages.jsx`, wired into `src/App.jsx`; verified `npm run build`.
 - [phase-2/wave-5] Added `tests/unit/eligibility.test.js` (5/5) + `tests/api/phase2.test.js` (steps 1–5 + N1–N5), all 12/12 tests green, tagged `phase-2-done`.
 
+- [phase-3/task-1] Added scoped pilot/detail/milestone read routes, startup and officer pilot detail views, milestone status tracking, and a KPI achievement chart; API scope and KPI tests pass.
+- [phase-3/task-2] Added startup milestone evidence uploads, authorized evidence file access and SHA-256 verification, KPI form/CSV entry with row-level errors, and milestone submission; 4 API workflow tests added.
+- [phase-3/task-3] Added Validator Assigned Pilots review UI and API for hash checks, KPI findings/notes, checklist, and Validate/Request changes/Reject outcomes; validation blocks and mandatory reasons covered by API tests.
+- [phase-3/task-4] Completed the changes-requested loop: startups see validator reasons, resubmissions use a fresh evidence/KPI set, and each prior submission/review is retained in milestone history; cross-role API workflow covered.
+- [phase-3/task-5] Added audited, department-scoped payment release after validation, a startup-visible payment ledger, and reasoned pilot termination that blocks later payments; payment and termination API tests pass.
+- [phase-3/task-6] Added a cross-role steps 6-7 API workflow and N6-N11 coverage, including oversize uploads, evidence path traversal, and startup pilot ownership; workflow re-reads verify updates across Officer, Startup, Evaluator, and Validator.
+
 ## DECISIONS
 - **GSD workflow:** Execute each phase in clean-context waves (`gsd-execute-phase` / `gsd-plan-phase` per task or small task group) and verify each phase against its Section 9 Accept criteria (`gsd-verify-work`).
 - **Context7 rule:** Mandatory `resolve-library-id` + `query-docs` before writing code against any library API (Express, multer, Google Gen AI SDK, Playwright, test runner, Vite, Recharts, supertest); record resolved versions in `docs/TECH_STACK.md`.
 - **CodeRabbit phase-end review:** Use CodeRabbit MCP `start_code_review` (with `scope: "all"` or branch diff) + local `coderabbit review --agent` (via WSL) + `present_local_review`.
 - **Conductor tracks:** `conductor/tracks.md` and `conductor/tracks/phase*/plan.md` are the task list of record for Phases 1–5.
 - **Test runner:** Chose `vitest@^2.1.9` (compatible with existing `vite@^5.2.11`) + `supertest@^7.3.2` + `cross-env`.
+- **Phase 3 Recharts verification:** Context7 tools were unavailable in this session; used the installed Recharts 2.15.4 package type declarations to verify the existing chart components and recorded the resolved version in `docs/TECH_STACK.md`.
+- **Phase 3 upload API verification:** Context7 tools were unavailable; reused the project's existing Multer upload API, confirmed installed `multer@2.5.0`, and enforced the specified extension/MIME allowlist.
 
 ## KNOWN ISSUES
-- **CodeRabbit local CLI:** `start_code_review` MCP authorization works, but `coderabbit` CLI requires WSL `unzip` + `coderabbit auth login` before local review execution.
+- **Phase 3 CodeRabbit gate:** local tests, build, and diff checks pass. The authenticated CLI is available outside the sandbox, but automatic approval review rejected uploading the uncommitted Phase 3 source diff to CodeRabbit because explicit authorization for that external data transfer was not established. The CodeRabbit review and phase tag remain pending user authorization.
 
 ## RESUME HERE
-Phase 2 complete and tagged `phase-2-done` on `build/startupsetu-v1`. Awaiting `"continue"` to start Phase 3 Task 1 (Pilot & milestone routes + KPI charts).
+Phase 3 Tasks 1-6 are implemented and API-tested. Acceptance test conditions pass locally (25 tests, production build, `git diff --check`). Task 7 is blocked at the required CodeRabbit external review; request explicit authorization to send the Phase 3 diff, then complete the review, address valid findings, and tag `phase-3-done`.

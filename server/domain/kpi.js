@@ -72,6 +72,7 @@ export function parseKpiCsv(csvText, validKpiIds = []) {
       value,
       measuredAt: measuredAt || new Date().toISOString(),
       note: noteParts.join(',').trim(),
+      row: rowNum,
     });
   }
 

@@ -25,6 +25,7 @@ export function resolveSafeUploadPath(uploadsDir, relativeOrName) {
 }
 
 export function createUploadMiddleware(fieldName = 'files', maxCount = 5, getSubdir = null) {
+  const allowedExtensions = new Set(['.pdf', '.png', '.jpg', '.jpeg', '.csv', '.xlsx', '.txt']);
   return (req, res, next) => {
     const cfg = getConfig();
     const rawSub = typeof getSubdir === 'function' ? getSubdir(req) : '';
@@ -45,12 +46,13 @@ export function createUploadMiddleware(fieldName = 'files', maxCount = 5, getSub
       storage,
       limits: { fileSize: cfg.uploadMaxBytes },
       fileFilter: (_req, file, cb) => {
-        if (!cfg.allowedMimes.includes(file.mimetype)) {
+        const extension = path.extname(file.originalname || '').toLowerCase();
+        if (!allowedExtensions.has(extension) || !cfg.allowedMimes.includes(file.mimetype)) {
           return cb(
             new AppError(
               415,
               'UNSUPPORTED_MEDIA_TYPE',
-              `Unsupported file type: ${file.mimetype}`
+              `Unsupported file type: ${extension || file.mimetype}`
             )
           );
         }
