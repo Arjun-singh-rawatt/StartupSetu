@@ -28,7 +28,7 @@ Phase 3, Task 7 - Phase 3 acceptance verification, CodeRabbit review gate, and `
 - **Phase 3 upload API verification:** Context7 tools were unavailable; reused the project's existing Multer upload API, confirmed installed `multer@2.5.0`, and enforced the specified extension/MIME allowlist.
 
 ## KNOWN ISSUES
-- **CodeRabbit local CLI:** `start_code_review` MCP authorization works, but `coderabbit` CLI requires WSL `unzip` + `coderabbit auth login` before local review execution.
+- **Phase 3 CodeRabbit gate:** local tests, build, and diff checks pass. The authenticated CLI is available outside the sandbox, but automatic approval review rejected uploading the uncommitted Phase 3 source diff to CodeRabbit because explicit authorization for that external data transfer was not established. The CodeRabbit review and phase tag remain pending user authorization.
 
 ## RESUME HERE
-Phase 3 Tasks 1-6 are implemented and API-tested. Continue with Task 7: verify Phase 3 acceptance criteria, complete the CodeRabbit review gate, then tag `phase-3-done`.
+Phase 3 Tasks 1-6 are implemented and API-tested. Acceptance test conditions pass locally (25 tests, production build, `git diff --check`). Task 7 is blocked at the required CodeRabbit external review; request explicit authorization to send the Phase 3 diff, then complete the review, address valid findings, and tag `phase-3-done`.
