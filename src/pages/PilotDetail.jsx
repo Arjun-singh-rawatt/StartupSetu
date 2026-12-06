@@ -31,6 +31,9 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
   const [csvErrors, setCsvErrors] = useState({});
   const [terminationReason, setTerminationReason] = useState('');
   const [pendingKpi, setPendingKpi] = useState({});
+  const [decisionOutcome, setDecisionOutcome] = useState('');
+  const [decisionJustification, setDecisionJustification] = useState('');
+  const [extensionMilestone, setExtensionMilestone] = useState({ name: '', amount: '', dueWeek: '' });
   const milestones = pilot.milestones || [];
   const chartData = (pilot.kpiSummary || []).map((kpi) => ({
     name: kpi.name,
@@ -120,6 +123,23 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
   async function terminatePilot() {
     await apiRequest(`/api/pilots/${pilot.id}/terminate`, { method: 'POST', body: { reason: terminationReason } });
     setTerminationReason('');
+    onChanged?.();
+  }
+
+  async function recordDecision() {
+    const outcome = decisionOutcome || (pilot.status === 'Terminated'
+      ? 'DoNotScale'
+      : ['Scale', 'Extend', 'DoNotScale'].includes(pilot.decisionPack?.recommendation?.outcome)
+        ? pilot.decisionPack.recommendation.outcome
+        : 'DoNotScale');
+    const extensionMilestones = outcome === 'Extend'
+      ? [{ ...extensionMilestone, amount: Number(extensionMilestone.amount), dueWeek: Number(extensionMilestone.dueWeek) }]
+      : undefined;
+    await apiRequest(`/api/pilots/${pilot.id}/decision`, {
+      method: 'POST',
+      body: { outcome, justification: decisionJustification, extensionMilestones },
+    });
+    setDecisionJustification('');
     onChanged?.();
   }
 
@@ -328,6 +348,56 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
           <h3 className="text-sm font-bold text-red-900">Pilot terminated</h3>
           <p className="text-sm text-red-800 mt-1">{pilot.termination.reason}</p>
           <p className="text-xs text-red-700 mt-1">Recorded {new Date(pilot.termination.at).toLocaleString()}</p>
+        </section>
+      ) : null}
+
+      {canManage && pilot.decisionPack ? (
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4" data-testid="pilot-decision-pack">
+          <div>
+            <h3 className="font-bold text-slate-900">Decision pack</h3>
+            <p className="text-xs text-slate-500 mt-1">Computed from recorded pilot KPIs, milestone validations, evidence checks, and payments.</p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+            <div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">Recommendation</p><p className="font-bold mt-1" data-testid="decision-recommendation">{pilot.decisionPack.recommendation.outcome}</p></div>
+            <div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">Validated milestones</p><p className="font-bold mt-1">{pilot.decisionPack.milestones.validated} / {pilot.decisionPack.milestones.total}</p></div>
+            <div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">Evidence integrity</p><p className="font-bold mt-1">{pilot.decisionPack.evidenceIntegrity.status}</p></div>
+            <div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">Budget released / approved</p><p className="font-bold mt-1">{pilot.decisionPack.budget.approved === null ? 'Insufficient data' : `${formatCurrency(pilot.decisionPack.budget.released)} / ${formatCurrency(pilot.decisionPack.budget.approved)}`}</p></div>
+          </div>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Recommendation reasons</h4>
+              <ul className="list-disc pl-5 mt-2 space-y-1 text-sm text-slate-700">{pilot.decisionPack.recommendation.reasons.map((reason, index) => <li key={`${index}-${reason}`}>{reason}</li>)}</ul>
+            </div>
+            <div>
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">KPI outcomes</h4>
+              {pilot.decisionPack.kpis.length ? <ul className="mt-2 space-y-1 text-sm text-slate-700">{pilot.decisionPack.kpis.map((kpi) => <li key={kpi.id}>{kpi.name}: {kpi.achievementPct === null ? 'Insufficient data' : `${kpi.value} ${kpi.unit || ''} · ${kpi.achievementPct}% of target`}</li>)}</ul> : <p className="text-sm text-slate-500 mt-2">Insufficient data: no challenge KPIs are recorded.</p>}
+            </div>
+          </div>
+          {pilot.decisionPack.risks.length ? <div className="rounded-lg border border-amber-200 bg-amber-50 p-3"><h4 className="text-xs font-semibold text-amber-900">Risks and review notes</h4><ul className="list-disc pl-5 mt-1 space-y-1 text-sm text-amber-900">{pilot.decisionPack.risks.map((risk, index) => <li key={`${index}-${risk}`}>{risk}</li>)}</ul></div> : null}
+          {pilot.decision ? <p className="rounded-lg bg-indigo-50 p-3 text-sm text-indigo-900" data-testid="recorded-pilot-decision">Recorded outcome: <strong>{pilot.decision.outcome}</strong> · {pilot.decision.justification}</p> : null}
+          {canManage && ['Completed', 'Terminated'].includes(pilot.status) && !['Decided'].includes(pilot.status) ? (
+            <div className="border-t border-slate-100 pt-4 space-y-3" data-testid="pilot-decision-form">
+              <h4 className="font-semibold text-slate-900">Officer decision</h4>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <label className="text-xs text-slate-600">Outcome
+                  <select value={decisionOutcome || (pilot.status === 'Terminated' ? 'DoNotScale' : '')} onChange={(event) => setDecisionOutcome(event.target.value)} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" data-testid="decision-outcome">
+                    <option value="">Select final outcome</option><option value="Scale">Scale</option><option value="Extend">Extend</option><option value="DoNotScale">Do not scale</option>
+                  </select>
+                </label>
+                <label className="text-xs text-slate-600">Justification {decisionOutcome && decisionOutcome !== pilot.decisionPack.recommendation.outcome ? '(required to override recommendation)' : '(required)'}
+                  <textarea rows={2} value={decisionJustification} onChange={(event) => setDecisionJustification(event.target.value)} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" data-testid="decision-justification" />
+                </label>
+              </div>
+              {(decisionOutcome || pilot.decisionPack.recommendation.outcome) === 'Extend' ? (
+                <div className="grid sm:grid-cols-3 gap-3 rounded-lg bg-slate-50 p-3" data-testid="extension-milestone-form">
+                  <label className="text-xs text-slate-600">New milestone name<input value={extensionMilestone.name} onChange={(event) => setExtensionMilestone((current) => ({ ...current, name: event.target.value }))} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" /></label>
+                  <label className="text-xs text-slate-600">Additional budget (INR)<input type="number" min="0" value={extensionMilestone.amount} onChange={(event) => setExtensionMilestone((current) => ({ ...current, amount: event.target.value }))} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" /></label>
+                  <label className="text-xs text-slate-600">Due week<input type="number" min="1" step="1" value={extensionMilestone.dueWeek} onChange={(event) => setExtensionMilestone((current) => ({ ...current, dueWeek: event.target.value }))} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" /></label>
+                </div>
+              ) : null}
+              <button type="button" disabled={!decisionJustification.trim()} onClick={() => runAction(recordDecision)} data-testid="record-pilot-decision" className="px-4 py-2 rounded-md bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50">Record officer decision</button>
+            </div>
+          ) : null}
         </section>
       ) : null}
 

@@ -1,7 +1,7 @@
 # StartupSetu Progress Tracker
 
 ## NEXT
-Phase 4, Task 1 - pending instruction to begin the next phase.
+Phase 4, Task 2 - complete pilots after validated milestones and cover Do-not-scale, Extend, and terminated-pilot decisions end to end.
 
 ## DONE
 - [setup] Initialized `docs/PROGRESS.md`, `.agents/rules/startupsetu.md`, Conductor context + Phases 1–5 tracks, and branch `build/startupsetu-v1`.
@@ -19,6 +19,7 @@ Phase 4, Task 1 - pending instruction to begin the next phase.
 - [phase-3/task-6] Added a cross-role steps 6-7 API workflow and N6-N11 coverage, including oversize uploads, evidence path traversal, and startup pilot ownership; workflow re-reads verify updates across Officer, Startup, Evaluator, and Validator.
 - [phase-3/review-round-1] CodeRabbit identified six KPI CSV/API validation and UI form-state findings. Fixed all six and added CSV parser and invalid-value regression coverage; tests pass 28/28 and production build succeeds. Second and final review round is pending.
 - [phase-3/task-7] Completed acceptance verification and both allowed CodeRabbit rounds. Fixed all findings from both rounds, added regression coverage, and verified `npm test` (31/31), production build, and `git diff --check`; tagged `phase-3-done`.
+- [phase-4/task-1] Added a pure decision pack computed from KPI readings, milestone validations, evidence integrity, budget, and validator findings; added scoped officer decision API and decision panel with justification and extension milestone inputs. Focused tests pass (5/5).
 
 ## DECISIONS
 - **GSD workflow:** Execute each phase in clean-context waves (`gsd-execute-phase` / `gsd-plan-phase` per task or small task group) and verify each phase against its Section 9 Accept criteria (`gsd-verify-work`).
@@ -30,6 +31,7 @@ Phase 4, Task 1 - pending instruction to begin the next phase.
 - **Phase 3 upload API verification:** Context7 tools were unavailable; reused the project's existing Multer upload API, confirmed installed `multer@2.5.0`, and enforced the specified extension/MIME allowlist.
 - **Phase 3 review round 1:** Fixed the six valid CodeRabbit findings (quoted CSV fields, source line numbers, blank values, default KPI ID submission, and detail form state reset); no findings were rejected.
 - **Phase 3 review round 2:** Fixed all 14 findings, including submission-bound validator decisions, draft isolation across revisions, evidence ownership, safe file delivery, KPI date handling, and error/pending UI states. No findings were rejected; the two-round review limit was respected.
+- **Phase 4 extension transition:** An officer-approved extension returns a completed pilot to `Active` with new pending milestones; final Scale / DoNotScale decisions transition to `Decided`.
 
 ## KNOWN ISSUES
 None for Phase 3.

@@ -7,6 +7,7 @@ import { createUploadMiddleware, computeFileSha256, resolveSafeUploadPath } from
 import { mutate, nextId } from '../store/store.js';
 import { transitionMilestone, transitionPilot } from '../domain/stateMachine.js';
 import { getConfig } from '../config.js';
+import { computeDecisionPack } from '../domain/decisionPack.js';
 
 function getVisiblePilots(store, actor) {
   const pilots = store.pilots || [];
@@ -65,6 +66,7 @@ function expandPilot(store, pilot) {
       : null,
     startup: startup ? { id: startup.id, name: startup.name } : null,
     kpiSummary: summarizePilotKpis(challenge?.kpis || [], pilot.kpiReadings || []),
+    decisionPack: computeDecisionPack(pilot, challenge, proposal),
   };
 }
 
@@ -545,6 +547,99 @@ export function createPilotsRouter() {
         details: { reason },
       });
       res.json({ pilot: result });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/:pilotId/decision', requireRole('officer'), async (req, res, next) => {
+    try {
+      const outcome = req.body?.outcome;
+      if (!['Scale', 'Extend', 'DoNotScale'].includes(outcome)) {
+        throw new AppError(400, 'INVALID_DECISION', 'Choose Scale, Extend, or Do not scale');
+      }
+      const justification = typeof req.body?.justification === 'string' ? req.body.justification.trim() : '';
+      if (!justification) throw new AppError(400, 'JUSTIFICATION_REQUIRED', 'A decision justification is required');
+
+      const { result } = await mutate((draft) => {
+        const pilot = findVisiblePilot(draft, req.actor, req.params.pilotId);
+        if (!pilot) throw new AppError(404, 'NOT_FOUND', 'Pilot not found');
+        if (!['Completed', 'Terminated'].includes(pilot.status)) {
+          throw new AppError(409, 'PILOT_NOT_READY_FOR_DECISION', 'Complete all pilot milestones before recording a decision');
+        }
+        if (pilot.status === 'Terminated' && outcome !== 'DoNotScale') {
+          throw new AppError(409, 'TERMINATED_PILOT_DECISION', 'A terminated pilot can only be marked Do not scale');
+        }
+        if (pilot.status === 'Completed' && (!(pilot.milestones || []).length
+          || pilot.milestones.some((milestone) => !['Validated', 'PaymentReleased'].includes(milestone.status)))) {
+          throw new AppError(409, 'MILESTONES_NOT_VALIDATED', 'Every milestone must be validated before recording a decision');
+        }
+
+        const challenge = (draft.challenges || []).find((item) => item.id === pilot.challengeId);
+        const proposal = (draft.proposals || []).find((item) => item.id === pilot.proposalId);
+        const pack = computeDecisionPack(pilot, challenge, proposal);
+        if (outcome !== pack.recommendation.outcome && !justification) {
+          throw new AppError(400, 'JUSTIFICATION_REQUIRED', 'A justification is required when overriding the recommendation');
+        }
+
+        const extensionInputs = outcome === 'Extend' ? req.body?.extensionMilestones : [];
+        if (outcome === 'Extend' && (!Array.isArray(extensionInputs) || extensionInputs.length === 0)) {
+          throw new AppError(400, 'EXTENSION_MILESTONES_REQUIRED', 'Add at least one milestone for an extension');
+        }
+        const extensionMilestones = (extensionInputs || []).map((input) => {
+          if (!input || typeof input.name !== 'string' || !input.name.trim()) {
+            throw new AppError(400, 'INVALID_EXTENSION_MILESTONE', 'Each extension milestone needs a name');
+          }
+          const amount = Number(input.amount);
+          const dueWeek = Number(input.dueWeek);
+          if (!Number.isFinite(amount) || amount < 0 || !Number.isInteger(dueWeek) || dueWeek < 1) {
+            throw new AppError(400, 'INVALID_EXTENSION_MILESTONE', 'Each extension milestone needs a non-negative amount and positive due week');
+          }
+          return {
+            id: nextId('ms'),
+            name: input.name.trim(),
+            amount,
+            dueWeek,
+            status: 'Pending',
+            submission: null,
+            validation: null,
+            payment: null,
+            history: [],
+          };
+        });
+
+        const at = new Date().toISOString();
+        const decision = {
+          pilotId: pilot.id,
+          outcome,
+          justification,
+          pack,
+          by: req.actor.personaId,
+          at,
+        };
+        pilot.decisionHistory ||= [];
+        pilot.decisionHistory.push(decision);
+        pilot.decision = decision;
+
+        if (outcome === 'Extend') {
+          transitionPilot(pilot, 'Active');
+          pilot.milestones.push(...extensionMilestones);
+          pilot.extensionBudget = (Number(pilot.extensionBudget) || 0)
+            + extensionMilestones.reduce((sum, milestone) => sum + milestone.amount, 0);
+        } else {
+          transitionPilot(pilot, 'Decided');
+        }
+        return pilot;
+      }, {
+        actorRole: req.actor.role,
+        actorId: req.actor.personaId,
+        action: 'PILOT_DECISION_RECORDED',
+        entityType: 'pilot',
+        entityId: req.params.pilotId,
+        details: { outcome, justification },
+      });
+      const store = await getStore();
+      res.json({ pilot: expandPilot(store, result) });
     } catch (err) {
       next(err);
     }
