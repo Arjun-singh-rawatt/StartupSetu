@@ -7,9 +7,8 @@ import { AppError } from '../middleware/errors.js';
 function computeNextAction(store, actor) {
   if (actor.role === 'officer') {
     const ownPilots = (store.pilots || []).filter((p) => p.departmentId === actor.personaId);
-    const readyForPay = ownPilots.find((p) =>
-      (p.milestones || []).some((m) => m.status === 'Validated')
-    );
+    const readyForPay = ownPilots.find((pilot) => pilot.status === 'Active'
+      && (pilot.milestones || []).some((milestone) => milestone.status === 'Validated'));
     if (readyForPay) {
       return {
         title: 'Release validated milestone payment',
@@ -17,29 +16,64 @@ function computeNextAction(store, actor) {
         targetTab: 'pilots',
       };
     }
+    const readyToComplete = ownPilots.find((pilot) => pilot.status === 'Active'
+      && (pilot.milestones || []).length > 0
+      && pilot.milestones.every((milestone) => ['Validated', 'PaymentReleased'].includes(milestone.status)));
+    if (readyToComplete) {
+      return { title: 'Complete a validated pilot', detail: `All milestones for "${readyToComplete.title}" are validated.`, targetTab: 'pilots' };
+    }
+    const decisionPending = ownPilots.find((pilot) => ['Completed', 'Terminated'].includes(pilot.status) && !pilot.decision);
+    if (decisionPending) {
+      return { title: 'Record a pilot decision', detail: `"${decisionPending.title}" is ready for a Scale, Extend, or Do not scale decision.`, targetTab: 'pilots' };
+    }
+    const adoptionRequest = (store.adoptionRequests || []).find((item) => item.toDepartmentId === actor.personaId && item.status === 'Requested');
+    if (adoptionRequest) {
+      return { title: 'Acknowledge a scale adoption request', detail: 'Another department is waiting for the owning department to respond.', targetTab: 'scale-catalog' };
+    }
     const openChallenges = (store.challenges || []).filter(
       (c) => c.departmentId === actor.personaId && c.status === 'Published'
     );
+    if (openChallenges.length > 0) {
+      return {
+        title: 'Review incoming applicants',
+        detail: `${openChallenges.length} published challenge(s) active for your department.`,
+        targetTab: 'applicants',
+      };
+    }
+    const scaledSolutions = (store.catalogEntries || []).length;
+    if (scaledSolutions > 0) {
+      return { title: 'Review the Scale Catalog', detail: `${scaledSolutions} validated solution(s) are available for reuse.`, targetTab: 'scale-catalog' };
+    }
     return {
-      title: openChallenges.length > 0 ? 'Review incoming applicants' : 'Publish a new challenge',
-      detail:
-        openChallenges.length > 0
-          ? `${openChallenges.length} published challenge(s) active for your department.`
-          : 'Create and publish a GovTech problem statement for startups.',
-      targetTab: openChallenges.length > 0 ? 'applicants' : 'create-challenge',
+      title: 'Publish a new challenge',
+      detail: 'Create and publish a GovTech problem statement for startups.',
+      targetTab: 'create-challenge',
     };
   }
 
   if (actor.role === 'startup') {
-    const activePilot = (store.pilots || []).find(
-      (p) => p.startupId === actor.personaId && p.status === 'Active'
-    );
+    const ownPilots = (store.pilots || []).filter((pilot) => pilot.startupId === actor.personaId);
+    const changesRequested = ownPilots.find((pilot) => pilot.status === 'Active'
+      && (pilot.milestones || []).some((milestone) => milestone.status === 'ChangesRequested'));
+    if (changesRequested) {
+      return { title: 'Revise a milestone submission', detail: `A validator requested changes to "${changesRequested.title}".`, targetTab: 'my-pilot' };
+    }
+    const activePilot = ownPilots.find((pilot) => pilot.status === 'Active');
     if (activePilot) {
       return {
         title: 'Submit pilot milestone & KPIs',
         detail: `Active pilot "${activePilot.title}" is in progress.`,
         targetTab: 'my-pilot',
       };
+    }
+    const ownProposals = (store.proposals || []).filter((proposal) => proposal.startupId === actor.personaId);
+    const waitingProposal = ownProposals.find((proposal) => ['Eligible', 'UnderEvaluation', 'Evaluated', 'Shortlisted'].includes(proposal.status));
+    if (waitingProposal) {
+      return { title: 'Check your application status', detail: `"${waitingProposal.solutionTitle}" is awaiting the next procurement step.`, targetTab: 'my-applications' };
+    }
+    const completedPilot = ownPilots.find((pilot) => ['Completed', 'Decided', 'Terminated'].includes(pilot.status));
+    if (completedPilot) {
+      return { title: 'Review your pilot outcome', detail: `Open the recorded outcome for "${completedPilot.title}".`, targetTab: 'my-pilot' };
     }
     return {
       title: 'Discover open government challenges',
@@ -49,13 +83,14 @@ function computeNextAction(store, actor) {
   }
 
   if (actor.role === 'evaluator') {
-    const queueCount = (store.proposals || []).filter((p) =>
-      ['Eligible', 'UnderEvaluation'].includes(p.status)
-    ).length;
+    const queueCount = (store.proposals || []).filter((proposal) => proposal.eligibility?.eligible === true
+      && !(proposal.evaluations || []).some((evaluation) => evaluation.evaluatorId === actor.personaId)).length;
+    const myEvaluations = (store.proposals || []).reduce((count, proposal) => count
+      + (proposal.evaluations || []).filter((evaluation) => evaluation.evaluatorId === actor.personaId).length, 0);
     return {
       title: queueCount > 0 ? 'Score eligible proposals' : 'Evaluation queue is clear',
-      detail: `${queueCount} eligible proposal(s) awaiting rubric evaluation.`,
-      targetTab: 'evaluation-queue',
+      detail: queueCount > 0 ? `${queueCount} eligible proposal(s) still need your rubric evaluation.` : `${myEvaluations} evaluation(s) submitted by you.`,
+      targetTab: queueCount > 0 ? 'evaluation-queue' : 'my-evaluations',
     };
   }
 
@@ -72,6 +107,52 @@ function computeNextAction(store, actor) {
   }
 
   return { title: 'Welcome', detail: 'Select an action from the sidebar.', targetTab: 'dashboard' };
+}
+
+function computeDashboardSummary(store, actor) {
+  if (actor.role === 'officer') {
+    const challenges = (store.challenges || []).filter((challenge) => challenge.departmentId === actor.personaId);
+    const challengeIds = new Set(challenges.map((challenge) => challenge.id));
+    const proposals = (store.proposals || []).filter((proposal) => challengeIds.has(proposal.challengeId));
+    const pilots = (store.pilots || []).filter((pilot) => pilot.departmentId === actor.personaId);
+    return {
+      cards: [
+        { label: 'Department challenges', value: challenges.length },
+        { label: 'Applicants', value: proposals.length },
+        { label: 'Pilots', value: pilots.length },
+        { label: 'Payments awaiting release', value: pilots.reduce((count, pilot) => count + (pilot.milestones || []).filter((milestone) => milestone.status === 'Validated').length, 0) },
+        { label: 'Adoption requests to acknowledge', value: (store.adoptionRequests || []).filter((item) => item.toDepartmentId === actor.personaId && item.status === 'Requested').length },
+      ],
+    };
+  }
+  if (actor.role === 'startup') {
+    const proposals = (store.proposals || []).filter((proposal) => proposal.startupId === actor.personaId);
+    const pilots = (store.pilots || []).filter((pilot) => pilot.startupId === actor.personaId);
+    return {
+      cards: [
+        { label: 'Applications', value: proposals.length },
+        { label: 'Pilots', value: pilots.length },
+        { label: 'Milestones needing work', value: pilots.reduce((count, pilot) => count + (pilot.milestones || []).filter((milestone) => ['Pending', 'ChangesRequested'].includes(milestone.status)).length, 0) },
+        { label: 'Payments received', value: pilots.reduce((count, pilot) => count + (pilot.milestones || []).filter((milestone) => Boolean(milestone.payment)).length, 0) },
+      ],
+    };
+  }
+  if (actor.role === 'evaluator') {
+    const proposals = (store.proposals || []).filter((proposal) => proposal.eligibility?.eligible === true);
+    return {
+      cards: [
+        { label: 'Proposals awaiting your evaluation', value: proposals.filter((proposal) => !(proposal.evaluations || []).some((item) => item.evaluatorId === actor.personaId)).length },
+        { label: 'Evaluations submitted', value: proposals.reduce((count, proposal) => count + (proposal.evaluations || []).filter((item) => item.evaluatorId === actor.personaId).length, 0) },
+      ],
+    };
+  }
+  const milestones = (store.pilots || []).flatMap((pilot) => pilot.milestones || []);
+  return {
+    cards: [
+      { label: 'Submitted milestones awaiting review', value: milestones.filter((milestone) => milestone.status === 'Submitted').length },
+      { label: 'Validated milestones', value: milestones.filter((milestone) => ['Validated', 'PaymentReleased'].includes(milestone.status)).length },
+    ],
+  };
 }
 
 export function createDemoRouter() {
@@ -181,13 +262,7 @@ export function createDemoRouter() {
       res.json({
         actor: req.actor,
         nextAction,
-        summary: {
-          challenges: (store.challenges || []).length,
-          proposals: (store.proposals || []).length,
-          pilots: (store.pilots || []).length,
-          catalogEntries: (store.catalogEntries || []).length,
-          auditEntries: (store.auditLog || []).length,
-        },
+        summary: computeDashboardSummary(store, req.actor),
       });
     } catch (err) {
       next(err);

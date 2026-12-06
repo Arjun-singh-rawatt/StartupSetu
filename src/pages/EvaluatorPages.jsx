@@ -8,7 +8,7 @@ import { EmptyState } from '../components/EmptyState.jsx';
 
 export function EvaluatorPages({ mode = 'queue', personaId }) {
   const { addToast } = useToast();
-  const { data, loading, refetch } = useApi('/api/proposals');
+  const { data, loading, error, refetch } = useApi('/api/proposals');
   const [scoringId, setScoringId] = useState(null);
   const [scores, setScores] = useState({
     technical: 24,
@@ -44,6 +44,7 @@ export function EvaluatorPages({ mode = 'queue', personaId }) {
   }
 
   if (loading) return <div className="text-sm text-slate-500 py-8">Loading evaluations...</div>;
+  if (error) return <EmptyState title="Evaluations could not be loaded" description={error.message} />;
   if (items.length === 0) {
     return (
       <EmptyState

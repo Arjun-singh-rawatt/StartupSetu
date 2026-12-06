@@ -3,10 +3,11 @@ import { Save } from 'lucide-react';
 import { useApi } from '../api/useApi.js';
 import { apiRequest } from '../api/client.js';
 import { useToast } from '../components/Toast.jsx';
+import { EmptyState } from '../components/EmptyState.jsx';
 
 export function StartupProfilePage() {
   const { addToast } = useToast();
-  const { data, loading, refetch } = useApi('/api/startups/me');
+  const { data, loading, error, refetch } = useApi('/api/startups/me');
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
 
@@ -20,7 +21,9 @@ export function StartupProfilePage() {
     }
   }, [data]);
 
-  if (loading || !form) return <div className="text-sm text-slate-500 py-8">Loading profile...</div>;
+  if (loading) return <div className="text-sm text-slate-500 py-8">Loading profile...</div>;
+  if (error) return <EmptyState title="Startup profile could not be loaded" description={error.message} />;
+  if (!form) return <EmptyState title="Startup profile is unavailable" description="Switch to a registered startup persona to edit its profile." />;
 
   async function handleSave(e) {
     e.preventDefault();

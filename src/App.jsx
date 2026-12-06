@@ -3,6 +3,8 @@ import { ToastProvider } from './components/Toast.jsx';
 import { Navbar } from './components/Navbar.jsx';
 import { Sidebar, ROLE_MENUS } from './components/Sidebar.jsx';
 import { GuidedDemoPanel } from './components/GuidedDemoPanel.jsx';
+import { NextActionCard } from './components/NextActionCard.jsx';
+import { EmptyState } from './components/EmptyState.jsx';
 import { WelcomePage } from './pages/WelcomePage.jsx';
 import { RoleDashboardView } from './pages/RoleDashboardStub.jsx';
 import { CreateChallengePage } from './pages/CreateChallengePage.jsx';
@@ -73,6 +75,9 @@ function AppShell() {
     if (loading && !meData) {
       return <div className="text-sm text-slate-500 py-8">Loading workspace...</div>;
     }
+    if (error && !meData) {
+      return <EmptyState title="Workspace could not be loaded" description={error.message} />;
+    }
     if (actor.role === 'officer') {
       if (safeTab === 'create-challenge') {
         return <CreateChallengePage onCreated={() => { refetchMe(); setActiveTab('applicants'); }} />;
@@ -141,6 +146,9 @@ function AppShell() {
         <Sidebar role={actor.role} activeTab={safeTab} onSelectTab={setActiveTab} />
         <main className="flex-1 p-6 overflow-y-auto">
           <div className="max-w-6xl mx-auto">
+            {['dashboard', 'evaluation-queue', 'assigned-pilots'].includes(safeTab) ? (
+              <div className="mb-5"><NextActionCard nextAction={meData?.nextAction} onNavigate={setActiveTab} /></div>
+            ) : null}
             <Suspense fallback={<div className="text-sm text-slate-500 py-8">Loading pilot workspace...</div>}>
               {renderContent()}
             </Suspense>

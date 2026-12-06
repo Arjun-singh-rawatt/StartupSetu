@@ -8,7 +8,7 @@ import { EmptyState } from '../components/EmptyState.jsx';
 
 export function ApplicantsPage() {
   const { addToast } = useToast();
-  const { data: chData } = useApi('/api/challenges');
+  const { data: chData, loading: challengesLoading, error: challengesError } = useApi('/api/challenges');
   const [selectedChallenge, setSelectedChallenge] = useState('');
   const [tab, setTab] = useState('eligible');
   const [justifications, setJustifications] = useState({});
@@ -20,7 +20,7 @@ export function ApplicantsPage() {
     }
   }, [challenges, selectedChallenge]);
 
-  const { data: propData, loading, refetch } = useApi(
+  const { data: propData, loading, error: proposalsError, refetch } = useApi(
     selectedChallenge ? `/api/proposals?challengeId=${selectedChallenge}` : null,
     { enabled: Boolean(selectedChallenge), deps: [selectedChallenge] }
   );
@@ -65,6 +65,11 @@ export function ApplicantsPage() {
   }
 
   const list = tab === 'eligible' ? eligible : tab === 'ineligible' ? ineligible : shortlisted;
+
+  if (challengesLoading) return <div className="text-sm text-slate-500 py-8">Loading department challenges...</div>;
+  if (challengesError) return <EmptyState title="Challenges could not be loaded" description={challengesError.message} />;
+  if (challenges.length === 0) return <EmptyState title="No department challenges yet" description="Publish a challenge before reviewing applicants." />;
+  if (proposalsError) return <EmptyState title="Applicants could not be loaded" description={proposalsError.message} />;
 
   return (
     <div className="space-y-5" data-testid="applicants-page">
