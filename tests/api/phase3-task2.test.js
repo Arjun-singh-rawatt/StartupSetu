@@ -93,4 +93,39 @@ describe('Phase 3 Task 2 — milestone evidence and KPI submission', () => {
       .send({ kpiId: 'kpi-a1', value: 95 });
     expect(forbidden.status).toBe(403);
   });
+
+  it('rejects empty and nonnumeric KPI values while accepting numeric zero', async () => {
+    const startupToken = await token('startup', 'st-alpha');
+    for (const value of [null, '', '   ', false, [], {}]) {
+      const invalid = await request(app)
+        .post('/api/pilots/pl-active-1/milestones/ms-2/kpi-readings')
+        .set('Authorization', `Bearer ${startupToken}`)
+        .send({ kpiId: 'kpi-a1', value });
+      expect(invalid.status).toBe(400);
+      expect(invalid.body.code).toBe('INVALID_KPI_VALUE');
+    }
+
+    const zero = await request(app)
+      .post('/api/pilots/pl-active-1/milestones/ms-2/kpi-readings')
+      .set('Authorization', `Bearer ${startupToken}`)
+      .send({ kpiId: 'kpi-a1', value: 0 });
+    expect(zero.status).toBe(201);
+    expect(zero.body.readings[0].value).toBe(0);
+  });
+
+  it('serves evidence filenames containing non-Latin characters safely', async () => {
+    const startupToken = await token('startup', 'st-alpha');
+    const uploaded = await request(app)
+      .post('/api/pilots/pl-active-1/milestones/ms-2/evidence')
+      .set('Authorization', `Bearer ${startupToken}`)
+      .attach('files', Buffer.from('Unicode file'), { filename: 'रिपोर्ट.txt', contentType: 'text/plain' });
+    expect(uploaded.status).toBe(201);
+
+    const file = await request(app)
+      .get(`/api/evidence/${uploaded.body.evidence[0].id}/file`)
+      .set('Authorization', `Bearer ${startupToken}`);
+    expect(file.status).toBe(200);
+    expect(file.headers['content-disposition']).toContain("filename*=UTF-8''");
+    expect(file.text).toBe('Unicode file');
+  });
 });

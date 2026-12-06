@@ -152,14 +152,24 @@ function normalizeKpiReading(reading, challenge, pilot, milestone, store) {
   if (!reading || typeof reading !== 'object') throw new AppError(400, 'INVALID_KPI_READING', 'Each KPI reading must be an object');
   const kpi = (challenge.kpis || []).find((item) => item.id === reading.kpiId);
   if (!kpi) throw new AppError(400, 'INVALID_KPI', `Unknown KPI '${reading.kpiId}'`);
+  if (reading.value === null || typeof reading.value === 'boolean' || typeof reading.value === 'object'
+    || (typeof reading.value === 'string' && !reading.value.trim())) {
+    throw new AppError(400, 'INVALID_KPI_VALUE', `Invalid numeric value for KPI '${reading.kpiId}'`);
+  }
   const value = Number(reading.value);
   if (!Number.isFinite(value)) throw new AppError(400, 'INVALID_KPI_VALUE', `Invalid numeric value for KPI '${reading.kpiId}'`);
-  const measuredAt = reading.measuredAt ? new Date(reading.measuredAt) : new Date();
+  const measuredAtInput = reading.measuredAt;
+  const isDateOnly = typeof measuredAtInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(measuredAtInput);
+  const measuredAt = measuredAtInput ? new Date(measuredAtInput) : new Date();
   if (Number.isNaN(measuredAt.getTime())) throw new AppError(400, 'INVALID_MEASURED_AT', `Invalid measuredAt for KPI '${reading.kpiId}'`);
   let evidenceId = null;
   if (reading.evidenceId) {
     const evidence = (store.evidences || []).find((item) => item.id === reading.evidenceId);
-    if (!evidence || evidence.pilotId !== pilot.id || evidence.milestoneId !== milestone.id) {
+    const workingSubmission = milestone.status === 'ChangesRequested'
+      ? milestone.resubmissionDraft
+      : milestone.submission;
+    if (!evidence || evidence.pilotId !== pilot.id || evidence.milestoneId !== milestone.id
+      || !workingSubmission?.evidenceIds?.includes(evidence.id)) {
       throw new AppError(400, 'INVALID_EVIDENCE', 'KPI evidence must belong to this pilot milestone');
     }
     evidenceId = evidence.id;
@@ -169,7 +179,7 @@ function normalizeKpiReading(reading, challenge, pilot, milestone, store) {
     kpiId: kpi.id,
     milestoneId: milestone.id,
     value,
-    measuredAt: measuredAt.toISOString(),
+    measuredAt: isDateOnly ? measuredAtInput : measuredAt.toISOString(),
     note: String(reading.note || '').trim(),
     evidenceId,
     review: null,
@@ -367,6 +377,10 @@ export function createPilotsRouter() {
     try {
       const inputs = Array.isArray(req.body?.reviews) ? req.body.reviews : [];
       if (!inputs.length) throw new AppError(400, 'REVIEWS_REQUIRED', 'At least one KPI review is required');
+      if (inputs.some((input) => !input || typeof input !== 'object' || Array.isArray(input)
+        || typeof input.readingId !== 'string' || !input.readingId.trim())) {
+        throw new AppError(400, 'INVALID_KPI_REVIEW', 'Each KPI review must include a readingId');
+      }
       const { result } = await mutate((draft) => {
         const pilot = findVisiblePilot(draft, req.actor, req.params.pilotId);
         if (!pilot) throw new AppError(404, 'NOT_FOUND', 'Pilot not found');
@@ -410,8 +424,11 @@ export function createPilotsRouter() {
       const outcome = req.body?.outcome;
       const allowedOutcomes = new Set(['Validate', 'Request changes', 'Reject']);
       if (!allowedOutcomes.has(outcome)) throw new AppError(400, 'INVALID_VALIDATION_OUTCOME', 'Select Validate, Request changes, or Reject');
+      if (Array.isArray(req.body?.reasons) && req.body.reasons.some((reason) => typeof reason !== 'string')) {
+        throw new AppError(400, 'INVALID_REASONS', 'Each reason must be text');
+      }
       const reasons = Array.isArray(req.body?.reasons)
-        ? req.body.reasons.map((reason) => String(reason).trim()).filter(Boolean)
+        ? req.body.reasons.map((reason) => reason.trim()).filter(Boolean)
         : String(req.body?.reasons || '').split(/\r?\n/).map((reason) => reason.trim()).filter(Boolean);
       if (outcome !== 'Validate' && reasons.length === 0) {
         throw new AppError(400, 'REASONS_REQUIRED', 'Reasons are required to request changes or reject a milestone');
@@ -423,6 +440,9 @@ export function createPilotsRouter() {
         const milestone = (pilot.milestones || []).find((item) => item.id === req.params.milestoneId);
         if (!milestone) throw new AppError(404, 'NOT_FOUND', 'Milestone not found');
         if (milestone.status !== 'Submitted') throw new AppError(409, 'MILESTONE_NOT_SUBMITTED', 'Only submitted milestones can be validated');
+        if (!req.body?.submissionRevision || req.body.submissionRevision !== milestone.submission?.submittedAt) {
+          throw new AppError(409, 'SUBMISSION_CHANGED', 'This milestone submission changed. Refresh and review the current submission.');
+        }
         const evidenceChecks = await verifyMilestoneEvidence(draft, milestone);
 
         if (outcome === 'Validate') {

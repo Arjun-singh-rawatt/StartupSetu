@@ -6,4 +6,4 @@
 - [x] Task: Changes-requested loop: startup sees reasons, resubmits; history preserved on the milestone.
 - [x] Task: Payment release (officer, only after Validated), payment ledger visible to startup; Terminate pilot (reason required, blocks further payments).
 - [x] Task: Tests: workflow steps 6–7 + negatives N6–N11.
-- [ ] Task: Phase 3 Verification, CodeRabbit Gate, and tag `phase-3-done`.
+- [x] Task: Phase 3 Verification, CodeRabbit Gate, and tag `phase-3-done`.

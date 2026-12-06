@@ -9,7 +9,14 @@ import {
   YAxis,
 } from 'recharts';
 import { StatusBadge } from '../components/StatusBadge.jsx';
-import { apiFileRequest, apiRequest } from '../api/client.js';
+import { apiFileRequest, apiRequest, emitToast } from '../api/client.js';
+
+function formatMeasurementDate(value) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value || '')) {
+    return new Date(`${value}T00:00:00.000Z`).toLocaleDateString(undefined, { timeZone: 'UTC' });
+  }
+  return new Date(value).toLocaleDateString();
+}
 
 function formatCurrency(amount) {
   return new Intl.NumberFormat('en-IN', {
@@ -23,6 +30,7 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
   const [forms, setForms] = useState({});
   const [csvErrors, setCsvErrors] = useState({});
   const [terminationReason, setTerminationReason] = useState('');
+  const [pendingKpi, setPendingKpi] = useState({});
   const milestones = pilot.milestones || [];
   const chartData = (pilot.kpiSummary || []).map((kpi) => ({
     name: kpi.name,
@@ -43,8 +51,8 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
   async function runAction(action) {
     try {
       await action();
-    } catch {
-      // apiRequest reports request failures through the shared toast system.
+    } catch (err) {
+      if (!err?.notified) emitToast('error', err?.message || 'The action could not be completed.');
     }
   }
 
@@ -72,12 +80,17 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
 
   async function recordKpi(milestone) {
     const form = formFor(milestone);
-    await apiRequest(`/api/pilots/${pilot.id}/milestones/${milestone.id}/kpi-readings`, {
-      method: 'POST',
-      body: { kpiId: form.kpiId, value: form.value, measuredAt: form.measuredAt || undefined, note: form.note || '', evidenceId: form.evidenceId || undefined },
-    });
-    updateForm(milestone.id, { value: '', note: '' });
-    onChanged?.();
+    setPendingKpi((current) => ({ ...current, [milestone.id]: true }));
+    try {
+      await apiRequest(`/api/pilots/${pilot.id}/milestones/${milestone.id}/kpi-readings`, {
+        method: 'POST',
+        body: { kpiId: form.kpiId || pilot.challenge?.kpis?.[0]?.id, value: form.value, measuredAt: form.measuredAt || undefined, note: form.note || '', evidenceId: form.evidenceId || undefined },
+      });
+      updateForm(milestone.id, { value: '', note: '' });
+      onChanged?.();
+    } finally {
+      setPendingKpi((current) => ({ ...current, [milestone.id]: false }));
+    }
   }
 
   async function importCsv(milestone) {
@@ -196,7 +209,7 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
                   <div className="mt-3 space-y-1 text-xs text-slate-600">
                     {milestone.kpiReadings.map((reading) => {
                       const kpi = pilot.challenge?.kpis?.find((item) => item.id === reading.kpiId);
-                      return <p key={reading.id}>{kpi?.name || reading.kpiId}: {reading.value} {kpi?.unit || ''} · {new Date(reading.measuredAt || reading.recordedAt).toLocaleDateString()}</p>;
+                      return <p key={reading.id}>{kpi?.name || reading.kpiId}: {reading.value} {kpi?.unit || ''} · {formatMeasurementDate(reading.measuredAt || reading.recordedAt)}</p>;
                     })}
                   </div>
                 ) : null}
@@ -261,7 +274,7 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
                           {(milestone.evidence || []).map((evidence) => <option key={evidence.id} value={evidence.id}>{evidence.originalName}</option>)}
                         </select>
                       </label>
-                      <button type="button" onClick={() => runAction(() => recordKpi(milestone))} disabled={!formFor(milestone).value} className="px-3 py-2 rounded-md bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 disabled:opacity-50">Save KPI reading</button>
+                      <button type="button" onClick={() => runAction(() => recordKpi(milestone))} disabled={!formFor(milestone).value || pendingKpi[milestone.id]} className="px-3 py-2 rounded-md bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 disabled:opacity-50">Save KPI reading</button>
                     </div>
                     <label className="block text-xs text-slate-600">Reading note
                       <input type="text" value={formFor(milestone).note || ''} onChange={(event) => updateForm(milestone.id, { note: event.target.value })} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" />

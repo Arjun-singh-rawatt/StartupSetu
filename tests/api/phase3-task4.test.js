@@ -27,11 +27,13 @@ describe('Phase 3 Task 4 — changes requested and resubmission history', () => 
     const startupToken = await token('startup', 'st-alpha');
     const validationUrl = '/api/pilots/pl-active-1/milestones/ms-1/validation';
     const reason = 'Replace the mismatched sensor export and attach a corrected uptime reading.';
+    const originalView = await request(app).get('/api/pilots/pl-active-1').set('Authorization', `Bearer ${validatorToken}`);
+    const originalRevision = originalView.body.pilot.milestones.find((item) => item.id === 'ms-1').activeSubmission.submittedAt;
 
     const requested = await request(app)
       .post(validationUrl)
       .set('Authorization', `Bearer ${validatorToken}`)
-      .send({ outcome: 'Request changes', reasons: [reason] });
+      .send({ outcome: 'Request changes', reasons: [reason], submissionRevision: originalRevision });
     expect(requested.status).toBe(200);
     expect(requested.body.milestone.status).toBe('ChangesRequested');
 
@@ -55,6 +57,13 @@ describe('Phase 3 Task 4 — changes requested and resubmission history', () => 
     expect(uploaded.status).toBe(201);
     const correctedEvidence = uploaded.body.evidence[0];
 
+    const oldEvidenceReading = await request(app)
+      .post('/api/pilots/pl-active-1/milestones/ms-1/kpi-readings')
+      .set('Authorization', `Bearer ${startupToken}`)
+      .send({ kpiId: 'kpi-a1', value: 96, evidenceId: 'evd-valid-1' });
+    expect(oldEvidenceReading.status).toBe(400);
+    expect(oldEvidenceReading.body.code).toBe('INVALID_EVIDENCE');
+
     const reading = await request(app)
       .post('/api/pilots/pl-active-1/milestones/ms-1/kpi-readings')
       .set('Authorization', `Bearer ${startupToken}`)
@@ -70,6 +79,12 @@ describe('Phase 3 Task 4 — changes requested and resubmission history', () => 
     expect(resubmitted.body.milestone.submission.evidenceIds).toEqual([correctedEvidence.id]);
     expect(resubmitted.body.milestone.submission.kpiReadingIds).toEqual([reading.body.readings[0].id]);
     expect(resubmitted.body.milestone.validation).toBeNull();
+    const staleDecision = await request(app)
+      .post(validationUrl)
+      .set('Authorization', `Bearer ${validatorToken}`)
+      .send({ outcome: 'Reject', reasons: ['Stale decision'], submissionRevision: originalRevision });
+    expect(staleDecision.status).toBe(409);
+    expect(staleDecision.body.code).toBe('SUBMISSION_CHANGED');
     const resubmissionEvent = resubmitted.body.milestone.history.find((event) => event.status === 'Resubmitted');
     expect(resubmissionEvent.previousValidation.reasons).toContain(reason);
     expect(resubmissionEvent.previousSubmission.evidenceIds).toEqual(['evd-valid-1', 'evd-mismatch-1']);

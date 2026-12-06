@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { apiFileRequest, apiRequest } from '../api/client.js';
 import { useApi } from '../api/useApi.js';
 import { EmptyState } from '../components/EmptyState.jsx';
@@ -16,6 +16,17 @@ function hashState(check) {
   return check.matches ? 'Match' : 'MISMATCH';
 }
 
+function reviewKeyFor(milestone, pilotId) {
+  return `${pilotId}:${milestone.id}:${milestone.activeSubmission?.submittedAt || milestone.submission?.submittedAt || ''}`;
+}
+
+function formatMeasurement(value) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value || '')) {
+    return new Date(`${value}T00:00:00.000Z`).toLocaleDateString(undefined, { timeZone: 'UTC' });
+  }
+  return new Date(value).toLocaleString();
+}
+
 export function ValidatorPilotsPage() {
   const { data, loading, error, refetch } = useApi('/api/pilots');
   const [selectedPilotId, setSelectedPilotId] = useState('');
@@ -27,6 +38,7 @@ export function ValidatorPilotsPage() {
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const previewRequest = useRef(0);
   const pilots = data?.pilots || [];
   const selectedPilot = pilots.find((pilot) => pilot.id === selectedPilotId)
     || pilots.find((pilot) => (pilot.milestones || []).some((milestone) => milestone.status === 'Submitted'))
@@ -36,19 +48,34 @@ export function ValidatorPilotsPage() {
     [selectedPilot],
   );
   const selectedMilestone = submittedMilestones.find((milestone) => milestone.id === selectedMilestoneId) || submittedMilestones[0];
+  const activeReviewKey = selectedPilot && selectedMilestone ? reviewKeyFor(selectedMilestone, selectedPilot.id) : '';
+  const activeReviewKeyRef = useRef(activeReviewKey);
+  activeReviewKeyRef.current = activeReviewKey;
 
   useEffect(() => () => {
     if (preview?.url) URL.revokeObjectURL(preview.url);
   }, [preview?.url]);
 
+  useEffect(() => {
+    previewRequest.current += 1;
+    setPreview(null);
+  }, [activeReviewKey]);
+
+  useEffect(() => () => {
+    previewRequest.current += 1;
+  }, []);
+
   function checklistFor(milestone) {
-    return checklists[milestone.id] || {};
+    return checklists[reviewKeyFor(milestone, selectedPilot.id)] || {};
   }
 
   function setChecklistItem(milestoneId, item, value) {
     setChecklists((current) => ({
       ...current,
-      [milestoneId]: { ...current[milestoneId], [item]: value },
+      [`${selectedPilot.id}:${milestoneId}:${selectedMilestone.activeSubmission?.submittedAt || selectedMilestone.submission?.submittedAt || ''}`]: {
+        ...current[`${selectedPilot.id}:${milestoneId}:${selectedMilestone.activeSubmission?.submittedAt || selectedMilestone.submission?.submittedAt || ''}`],
+        [item]: value,
+      },
     }));
   }
 
@@ -65,15 +92,21 @@ export function ValidatorPilotsPage() {
   }
 
   async function verifyEvidence(evidence) {
+    const key = `${activeReviewKey}:${evidence.id}`;
+    setHashChecks((current) => ({ ...current, [key]: null }));
     const result = await apiRequest(`/api/evidence/${evidence.id}/verify`, { method: 'POST' });
-    setHashChecks((current) => ({ ...current, [evidence.id]: result }));
+    setHashChecks((current) => ({ ...current, [key]: result }));
   }
 
   async function openEvidence(evidence) {
+    const requestId = ++previewRequest.current;
+    const submissionKey = activeReviewKey;
+    setPreview(null);
     const blob = await apiFileRequest(`/api/evidence/${evidence.id}/file`);
+    if (requestId !== previewRequest.current || submissionKey !== activeReviewKeyRef.current) return;
     const url = URL.createObjectURL(blob);
     if (/^(application\/pdf|image\/|text\/|application\/csv)/.test(evidence.mime)) {
-      setPreview({ url, mime: evidence.mime, name: evidence.originalName });
+      setPreview({ url, mime: evidence.mime, name: evidence.originalName, submissionKey });
     } else {
       const anchor = document.createElement('a');
       anchor.href = url;
@@ -108,10 +141,11 @@ export function ValidatorPilotsPage() {
 
   async function recordOutcome(outcome) {
     const checklist = checklistFor(selectedMilestone);
-    const reasonLines = (reasons[selectedMilestone.id] || '').split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
+    const key = reviewKeyFor(selectedMilestone, selectedPilot.id);
+    const reasonLines = (reasons[key] || '').split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
     await apiRequest(`/api/pilots/${selectedPilot.id}/milestones/${selectedMilestone.id}/validation`, {
       method: 'POST',
-      body: { outcome, reasons: reasonLines, checklist },
+      body: { outcome, reasons: reasonLines, checklist, submissionRevision: selectedMilestone.activeSubmission?.submittedAt || selectedMilestone.submission?.submittedAt },
     });
     setFeedback(`Milestone ${outcome.toLowerCase()} recorded.`);
     await refetch();
@@ -179,7 +213,7 @@ export function ValidatorPilotsPage() {
                 <p className="text-xs text-slate-500 mt-1">Inspect file metadata and compare a fresh SHA-256 hash with the stored hash.</p>
               </div>
               {milestoneEvidence.length === 0 ? <p className="text-sm text-red-700">No evidence is attached to this milestone.</p> : milestoneEvidence.map((evidence) => {
-                const check = hashChecks[evidence.id];
+                const check = hashChecks[`${activeReviewKey}:${evidence.id}`];
                 const badge = check?.matches === true ? 'bg-emerald-50 text-emerald-800' : check?.matches === false ? 'bg-red-50 text-red-800' : 'bg-slate-100 text-slate-700';
                 return (
                   <div key={evidence.id} className="border border-slate-200 rounded-lg p-4 space-y-2" data-testid={`evidence-review-${evidence.id}`}>
@@ -202,7 +236,7 @@ export function ValidatorPilotsPage() {
               {evidenceAllMatch ? <p className="text-xs text-emerald-700">All attached files match their stored hashes.</p> : null}
             </section>
 
-            {preview ? (
+            {preview?.submissionKey === activeReviewKey ? (
               <section className="bg-white border border-slate-200 rounded-xl p-4 space-y-2" data-testid="evidence-preview">
                 <div className="flex items-center justify-between"><h3 className="font-semibold text-slate-900">Preview: {preview.name}</h3><button type="button" onClick={() => setPreview(null)} className="text-xs text-indigo-700">Close preview</button></div>
                 {preview.mime.startsWith('image/') ? <img src={preview.url} alt={`Evidence preview: ${preview.name}`} className="max-h-[32rem] max-w-full rounded border" /> : <iframe title={`Evidence preview: ${preview.name}`} src={preview.url} className="w-full h-[32rem] border rounded" />}
@@ -221,7 +255,7 @@ export function ValidatorPilotsPage() {
                 return (
                   <div key={reading.id} className="border border-slate-200 rounded-lg p-4 space-y-3" data-testid={`kpi-review-${reading.id}`}>
                     <div className="grid sm:grid-cols-2 gap-3 text-sm">
-                      <div><p className="font-semibold text-slate-900">{kpi?.name || reading.kpiId}</p><p className="text-xs text-slate-500 mt-1">Reported: {reading.value} {kpi?.unit || ''} · {new Date(reading.measuredAt || reading.recordedAt).toLocaleString()}</p></div>
+                      <div><p className="font-semibold text-slate-900">{kpi?.name || reading.kpiId}</p><p className="text-xs text-slate-500 mt-1">Reported: {reading.value} {kpi?.unit || ''} · {formatMeasurement(reading.measuredAt || reading.recordedAt)}</p></div>
                       <div className="text-xs text-slate-600">Baseline {kpi?.baseline ?? '—'} · Target {kpi?.target ?? '—'} {kpi?.unit || ''} ({kpi?.direction || 'direction not set'})</div>
                     </div>
                     {linkedEvidence ? <p className="text-xs text-indigo-700">Linked evidence: {linkedEvidence.originalName}</p> : <p className="text-xs text-slate-500">No evidence file linked to this reading.</p>}
@@ -250,7 +284,7 @@ export function ValidatorPilotsPage() {
                 </label>
               ))}</div>
               <label className="block text-xs text-slate-600">Reasons for requesting changes or rejecting <span className="text-slate-400">(required for those outcomes; one reason per line)</span>
-                <textarea rows={3} value={reasons[selectedMilestone.id] || ''} onChange={(event) => setReasons((current) => ({ ...current, [selectedMilestone.id]: event.target.value }))} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" />
+                <textarea rows={3} value={reasons[activeReviewKey] || ''} onChange={(event) => setReasons((current) => ({ ...current, [activeReviewKey]: event.target.value }))} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" />
               </label>
               <div className="flex flex-wrap gap-2">
                 <button type="button" disabled={busy} onClick={() => runAction(() => recordOutcome('Validate'))} data-testid="validate-milestone" className="px-4 py-2 rounded-md bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 disabled:opacity-50">Validate</button>

@@ -1,7 +1,7 @@
 # StartupSetu Progress Tracker
 
 ## NEXT
-Phase 3, Task 7 - Phase 3 acceptance verification, CodeRabbit review gate, and `phase-3-done` tag.
+Phase 4, Task 1 - pending instruction to begin the next phase.
 
 ## DONE
 - [setup] Initialized `docs/PROGRESS.md`, `.agents/rules/startupsetu.md`, Conductor context + Phases 1–5 tracks, and branch `build/startupsetu-v1`.
@@ -17,6 +17,8 @@ Phase 3, Task 7 - Phase 3 acceptance verification, CodeRabbit review gate, and `
 - [phase-3/task-4] Completed the changes-requested loop: startups see validator reasons, resubmissions use a fresh evidence/KPI set, and each prior submission/review is retained in milestone history; cross-role API workflow covered.
 - [phase-3/task-5] Added audited, department-scoped payment release after validation, a startup-visible payment ledger, and reasoned pilot termination that blocks later payments; payment and termination API tests pass.
 - [phase-3/task-6] Added a cross-role steps 6-7 API workflow and N6-N11 coverage, including oversize uploads, evidence path traversal, and startup pilot ownership; workflow re-reads verify updates across Officer, Startup, Evaluator, and Validator.
+- [phase-3/review-round-1] CodeRabbit identified six KPI CSV/API validation and UI form-state findings. Fixed all six and added CSV parser and invalid-value regression coverage; tests pass 28/28 and production build succeeds. Second and final review round is pending.
+- [phase-3/task-7] Completed acceptance verification and both allowed CodeRabbit rounds. Fixed all findings from both rounds, added regression coverage, and verified `npm test` (31/31), production build, and `git diff --check`; tagged `phase-3-done`.
 
 ## DECISIONS
 - **GSD workflow:** Execute each phase in clean-context waves (`gsd-execute-phase` / `gsd-plan-phase` per task or small task group) and verify each phase against its Section 9 Accept criteria (`gsd-verify-work`).
@@ -26,9 +28,11 @@ Phase 3, Task 7 - Phase 3 acceptance verification, CodeRabbit review gate, and `
 - **Test runner:** Chose `vitest@^2.1.9` (compatible with existing `vite@^5.2.11`) + `supertest@^7.3.2` + `cross-env`.
 - **Phase 3 Recharts verification:** Context7 tools were unavailable in this session; used the installed Recharts 2.15.4 package type declarations to verify the existing chart components and recorded the resolved version in `docs/TECH_STACK.md`.
 - **Phase 3 upload API verification:** Context7 tools were unavailable; reused the project's existing Multer upload API, confirmed installed `multer@2.5.0`, and enforced the specified extension/MIME allowlist.
+- **Phase 3 review round 1:** Fixed the six valid CodeRabbit findings (quoted CSV fields, source line numbers, blank values, default KPI ID submission, and detail form state reset); no findings were rejected.
+- **Phase 3 review round 2:** Fixed all 14 findings, including submission-bound validator decisions, draft isolation across revisions, evidence ownership, safe file delivery, KPI date handling, and error/pending UI states. No findings were rejected; the two-round review limit was respected.
 
 ## KNOWN ISSUES
-- **Phase 3 CodeRabbit gate:** local tests, build, and diff checks pass. The authenticated CLI is available outside the sandbox, but automatic approval review rejected uploading the uncommitted Phase 3 source diff to CodeRabbit because explicit authorization for that external data transfer was not established. The CodeRabbit review and phase tag remain pending user authorization.
+None for Phase 3.
 
 ## RESUME HERE
-Phase 3 Tasks 1-6 are implemented and API-tested. Acceptance test conditions pass locally (25 tests, production build, `git diff --check`). Task 7 is blocked at the required CodeRabbit external review; request explicit authorization to send the Phase 3 diff, then complete the review, address valid findings, and tag `phase-3-done`.
+Phase 3 is complete and tagged `phase-3-done`. All seven tasks are implemented and verified. Stop here; wait for instruction before beginning Phase 4, Task 1.

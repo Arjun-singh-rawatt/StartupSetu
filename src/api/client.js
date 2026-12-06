@@ -39,6 +39,7 @@ export class ApiError extends Error {
     this.status = status;
     this.code = code;
     this.details = details;
+    this.notified = false;
   }
 }
 
@@ -53,14 +54,19 @@ export async function apiRequest(url, options = {}) {
     headers['Content-Type'] = 'application/json';
   }
 
-  const res = await fetch(url, {
-    ...options,
-    headers,
-    body:
-      options.body && !(options.body instanceof FormData) && typeof options.body !== 'string'
-        ? JSON.stringify(options.body)
-        : options.body,
-  });
+  let res;
+  try {
+    res = await fetch(url, {
+      ...options,
+      headers,
+      body:
+        options.body && !(options.body instanceof FormData) && typeof options.body !== 'string'
+          ? JSON.stringify(options.body)
+          : options.body,
+    });
+  } catch {
+    throw new ApiError(0, 'NETWORK_ERROR', 'Network request failed. Check your connection and try again.');
+  }
 
   const contentType = res.headers.get('content-type') || '';
   const data = contentType.includes('application/json') ? await res.json() : null;
@@ -68,10 +74,12 @@ export async function apiRequest(url, options = {}) {
   if (!res.ok) {
     const message = data?.error || `Request failed (${res.status})`;
     const code = data?.code || 'API_ERROR';
+    const error = new ApiError(res.status, code, message, data?.details || null);
     if (!options.silent && [400, 401, 403, 409, 413, 415, 500].includes(res.status)) {
       emitToast('error', message);
+      error.notified = true;
     }
-    throw new ApiError(res.status, code, message, data?.details || null);
+    throw error;
   }
 
   return data;
@@ -79,14 +87,21 @@ export async function apiRequest(url, options = {}) {
 
 export async function apiFileRequest(url) {
   const session = getDemoSession();
-  const res = await fetch(url, {
-    headers: session?.token ? { Authorization: `Bearer ${session.token}` } : {},
-  });
+  let res;
+  try {
+    res = await fetch(url, {
+      headers: session?.token ? { Authorization: `Bearer ${session.token}` } : {},
+    });
+  } catch {
+    throw new ApiError(0, 'NETWORK_ERROR', 'File request failed. Check your connection and try again.');
+  }
   if (!res.ok) {
     const data = (res.headers.get('content-type') || '').includes('application/json') ? await res.json() : null;
     const message = data?.error || `File request failed (${res.status})`;
     emitToast('error', message);
-    throw new ApiError(res.status, data?.code || 'API_ERROR', message);
+    const error = new ApiError(res.status, data?.code || 'API_ERROR', message);
+    error.notified = true;
+    throw error;
   }
   return res.blob();
 }
