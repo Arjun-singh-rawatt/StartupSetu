@@ -1,7 +1,7 @@
 # StartupSetu Progress Tracker
 
 ## NEXT
-Phase 5, Task 2 - complete the golden-path exploratory browser pass, review saved screenshots, and check for dead ends, console errors, and missing states.
+Phase 5, Task 3 - verify status badges, loading/error states, 1366px horizontal overflow, and projector readability.
 
 ## DONE
 - [setup] Initialized `docs/PROGRESS.md`, `.agents/rules/startupsetu.md`, Conductor context + Phases 1–5 tracks, and branch `build/startupsetu-v1`.
@@ -29,6 +29,7 @@ Phase 5, Task 2 - complete the golden-path exploratory browser pass, review save
 - [phase-4/review-round-2] CodeRabbit reviewed only the committed diff from `13bed3c` through Phase 4 commit `71ddead`. Fixed five valid findings: unpaid payment counts, extension followed by termination, terminated-pilot decision options, adoption-request loading/errors, and displayed/submitted decision alignment. No further review round was run under the two-round limit.
 - [phase-4/task-7] Acceptance verification passes: 51/51 tests, production build, `git diff --check`, and the CodeRabbit major-severity gate. Tagged `phase-4-done`.
 - [phase-5/task-1] Added Playwright Test 1.65.2, a serial all-layer `npm test` runner, a built-client Express E2E server with isolated temp storage, and a four-context golden path covering proposal eligibility/evaluation/override, evidence mismatch/resubmission, payment, scale adoption, audit tampering, and a server-process restart. Saved 21 role-handoff screenshots under `test-results/phase5-handoffs/`. `npm test` passes: 11 unit + 40 API tests, production build, and 1 Chromium E2E test.
+- [phase-5/task-2] Completed the exploratory golden-path browser pass with Playwright's real Chromium, reviewed the saved role handoffs, and fixed the validator hash-check key and Scale Catalog's initial empty-selection crash found during exploration. The Antigravity browser-agent integration is unavailable in this workspace; the browser pass used the same isolated four-context real UI flow and ended with zero console errors.
 
 ## DECISIONS
 - **GSD workflow:** Execute each phase in clean-context waves (`gsd-execute-phase` / `gsd-plan-phase` per task or small task group) and verify each phase against its Section 9 Accept criteria (`gsd-verify-work`).
@@ -47,4 +48,4 @@ Phase 5, Task 2 - complete the golden-path exploratory browser pass, review save
 None for Phase 3.
 
 ## RESUME HERE
-Phase 4 is complete and tagged `phase-4-done`. Phase 5 Task 1 is complete. Continue with Task 2: inspect the saved golden-path handoff screenshots and complete the exploratory browser pass; then run the 1366px UX checks in Task 3.
+Phase 4 is complete and tagged `phase-4-done`. Phase 5 Tasks 1–2 are complete. Continue with Task 3: add/verify the 1366px no-horizontal-scroll check at each screenshot handoff, review status badge consistency and accessible loading/error states, and run the browser pass.
