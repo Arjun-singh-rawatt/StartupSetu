@@ -126,6 +126,11 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
     onChanged?.();
   }
 
+  async function completePilot() {
+    await apiRequest(`/api/pilots/${pilot.id}/complete`, { method: 'POST', body: {} });
+    onChanged?.();
+  }
+
   async function recordDecision() {
     const outcome = decisionOutcome || (pilot.status === 'Terminated'
       ? 'DoNotScale'
@@ -402,13 +407,20 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
       ) : null}
 
       {canManage && pilot.status === 'Active' ? (
-        <section className="bg-white border border-red-200 rounded-xl p-5 space-y-3" data-testid="terminate-pilot-form">
-          <h3 className="font-bold text-slate-900">Terminate pilot</h3>
-          <p className="text-xs text-slate-500">Termination records a reason and blocks all further milestone payments.</p>
-          <label className="block text-xs text-slate-600">Reason
-            <textarea rows={2} value={terminationReason} onChange={(event) => setTerminationReason(event.target.value)} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" />
-          </label>
-          <button type="button" disabled={!terminationReason.trim()} onClick={() => runAction(terminatePilot)} data-testid="terminate-pilot" className="px-4 py-2 rounded-md bg-red-600 text-white text-sm font-semibold hover:bg-red-700 disabled:opacity-50">Terminate pilot</button>
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4" data-testid="pilot-officer-actions">
+          <div>
+            <h3 className="font-bold text-slate-900">Officer pilot actions</h3>
+            <p className="text-xs text-slate-500 mt-1">Complete the pilot after every milestone is validated, or terminate it with a reason.</p>
+          </div>
+          <button type="button" disabled={!milestones.length || milestones.some((milestone) => !['Validated', 'PaymentReleased'].includes(milestone.status))} onClick={() => runAction(completePilot)} data-testid="complete-pilot" className="px-4 py-2 rounded-md bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 disabled:opacity-50">Complete pilot</button>
+          <div className="border-t border-slate-100 pt-3 space-y-3" data-testid="terminate-pilot-form">
+            <h4 className="font-semibold text-slate-900">Terminate pilot</h4>
+            <p className="text-xs text-slate-500">Termination records a reason and blocks all further milestone payments.</p>
+            <label className="block text-xs text-slate-600">Reason
+              <textarea rows={2} value={terminationReason} onChange={(event) => setTerminationReason(event.target.value)} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" />
+            </label>
+            <button type="button" disabled={!terminationReason.trim()} onClick={() => runAction(terminatePilot)} data-testid="terminate-pilot" className="px-4 py-2 rounded-md bg-red-600 text-white text-sm font-semibold hover:bg-red-700 disabled:opacity-50">Terminate pilot</button>
+          </div>
         </section>
       ) : null}
 

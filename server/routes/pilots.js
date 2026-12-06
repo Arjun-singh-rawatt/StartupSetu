@@ -552,6 +552,33 @@ export function createPilotsRouter() {
     }
   });
 
+  router.post('/:pilotId/complete', requireRole('officer'), async (req, res, next) => {
+    try {
+      const { result } = await mutate((draft) => {
+        const pilot = findVisiblePilot(draft, req.actor, req.params.pilotId);
+        if (!pilot) throw new AppError(404, 'NOT_FOUND', 'Pilot not found');
+        if (pilot.status !== 'Active') throw new AppError(409, 'PILOT_NOT_ACTIVE', 'Only active pilots can be completed');
+        if (!(pilot.milestones || []).length
+          || pilot.milestones.some((milestone) => !['Validated', 'PaymentReleased'].includes(milestone.status))) {
+          throw new AppError(409, 'MILESTONES_NOT_VALIDATED', 'Every milestone must be validated before completing the pilot');
+        }
+        transitionPilot(pilot, 'Completed');
+        pilot.completedAt = new Date().toISOString();
+        return pilot;
+      }, {
+        actorRole: req.actor.role,
+        actorId: req.actor.personaId,
+        action: 'PILOT_COMPLETED',
+        entityType: 'pilot',
+        entityId: req.params.pilotId,
+      });
+      const store = await getStore();
+      res.json({ pilot: expandPilot(store, result) });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   router.post('/:pilotId/decision', requireRole('officer'), async (req, res, next) => {
     try {
       const outcome = req.body?.outcome;
