@@ -18,6 +18,7 @@ const MyPilotPage = lazy(() => import('./pages/MyPilotPage.jsx').then((module) =
 const OfficerPilotsPage = lazy(() => import('./pages/OfficerPilotsPage.jsx').then((module) => ({ default: module.OfficerPilotsPage })));
 const ValidatorPilotsPage = lazy(() => import('./pages/ValidatorPilotsPage.jsx').then((module) => ({ default: module.ValidatorPilotsPage })));
 const ScaleCatalogPage = lazy(() => import('./pages/ScaleCatalogPage.jsx').then((module) => ({ default: module.ScaleCatalogPage })));
+const AuditPage = lazy(() => import('./pages/AuditPage.jsx').then((module) => ({ default: module.AuditPage })));
 
 function AppShell() {
   const [session, setSession] = useState(() => getDemoSession());
@@ -85,6 +86,9 @@ function AppShell() {
       if (safeTab === 'scale-catalog') {
         return <ScaleCatalogPage />;
       }
+      if (safeTab === 'audit-trail') {
+        return <AuditPage title="Audit Trail" />;
+      }
     }
     if (actor.role === 'startup') {
       if (safeTab === 'discover') {
@@ -106,6 +110,9 @@ function AppShell() {
     }
     if (actor.role === 'validator' && safeTab === 'assigned-pilots') {
       return <ValidatorPilotsPage />;
+    }
+    if (actor.role === 'validator' && safeTab === 'audit-log') {
+      return <AuditPage title="Audit Log" />;
     }
 
     return (

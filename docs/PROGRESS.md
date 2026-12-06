@@ -1,7 +1,7 @@
 # StartupSetu Progress Tracker
 
 ## NEXT
-Phase 4, Task 4 - add officer and validator audit pages with entity filters, integrity verification, and the demo tamper script.
+Phase 4, Task 5 - complete role-specific Next-action cards and remaining empty states.
 
 ## DONE
 - [setup] Initialized `docs/PROGRESS.md`, `.agents/rules/startupsetu.md`, Conductor context + Phases 1–5 tracks, and branch `build/startupsetu-v1`.
@@ -22,6 +22,7 @@ Phase 4, Task 4 - add officer and validator audit pages with entity filters, int
 - [phase-4/task-1] Added a pure decision pack computed from KPI readings, milestone validations, evidence integrity, budget, and validator findings; added scoped officer decision API and decision panel with justification and extension milestone inputs. Focused tests pass (5/5).
 - [phase-4/task-2] Added officer pilot completion after all milestones validate, decision failure-path coverage, DoNotScale, Extend with added pending milestones and budget, and the Terminated → DoNotScale-only rule. Cross-role refresh and N12 are covered; focused tests pass (9/9).
 - [phase-4/task-3] Added audited catalog entries on Scale decisions, officer catalog filtering/detail with validated KPI outcomes, and cross-department adoption requests with owner-only acknowledgment. API tests verify exactly one entry, filtering, and visibility after refresh; focused tests pass (12/12).
+- [phase-4/task-4] Added officer Audit Trail and validator Audit Log pages with entity filters and Verify integrity results; added DEMO_MODE-gated `npm run demo:tamper`. API tests verify role access, filtering, and detection of a persisted edit without restarting the server; focused tests pass (14/14), build passes.
 
 ## DECISIONS
 - **GSD workflow:** Execute each phase in clean-context waves (`gsd-execute-phase` / `gsd-plan-phase` per task or small task group) and verify each phase against its Section 9 Accept criteria (`gsd-verify-work`).

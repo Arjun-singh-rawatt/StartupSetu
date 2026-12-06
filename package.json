@@ -10,6 +10,7 @@
     "server": "node server/index.js",
     "start": "node server/index.js",
     "seed:reset": "node scripts/seed-reset.js",
+    "demo:tamper": "node scripts/demo-tamper.js",
     "test:unit": "cross-env NODE_ENV=test vitest run tests/unit",
     "test:api": "cross-env NODE_ENV=test vitest run tests/api",
     "test": "cross-env NODE_ENV=test vitest run"

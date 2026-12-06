@@ -1,5 +1,5 @@
 import express from 'express';
-import { getStore } from '../store/store.js';
+import { clearStoreCache, getStore } from '../store/store.js';
 import { verifyAuditChain } from '../domain/auditChain.js';
 import { requireRole } from '../middleware/requireRole.js';
 
@@ -25,6 +25,8 @@ export function createAuditRouter() {
 
   router.get('/verify', requireRole('officer', 'validator'), async (req, res, next) => {
     try {
+      // Re-read the persisted file so demo:tamper is visible without restarting the server.
+      clearStoreCache();
       const store = await getStore();
       const result = verifyAuditChain(store.auditLog || []);
       res.json(result);
