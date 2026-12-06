@@ -6,4 +6,4 @@
 - [x] Task: Audit pages (Officer + Validator) with filters by entity and the **Verify integrity** button; `demo:tamper` script.
 - [x] Task: Dashboards' Next-action cards complete for all four roles; empty states everywhere.
 - [x] Task: Tests: workflow steps 8–10 + negatives N12–N14.
-- [ ] Task: Phase 4 Verification, CodeRabbit Gate, and tag `phase-4-done`.
+- [x] Task: Phase 4 Verification, CodeRabbit Gate, and tag `phase-4-done`.

@@ -26,7 +26,7 @@ export function ScaleCatalogPage() {
     selected ? `/api/catalog/${selected.id}` : null,
     { enabled: Boolean(selected), deps: [selected?.id] },
   );
-  const { data: requestData, refetch: refetchRequests } = useApi('/api/catalog/adoption-requests');
+  const { data: requestData, loading: requestsLoading, error: requestsError, refetch: refetchRequests } = useApi('/api/catalog/adoption-requests');
   const adoptionRequests = requestData?.requests || [];
   const detail = detailData?.entry?.id === selected?.id ? detailData.entry : null;
   const selectedRequests = detailData?.adoptionRequests || [];
@@ -130,7 +130,10 @@ export function ScaleCatalogPage() {
 
       <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3" data-testid="catalog-adoption-requests">
         <div><h2 className="font-bold text-slate-900">Adoption requests</h2><p className="text-xs text-slate-500 mt-1">Requests are visible to the requesting and owning departments.</p></div>
-        {adoptionRequests.length === 0 ? <p className="text-sm text-slate-500">No adoption requests for this department.</p> : adoptionRequests.map((item) => (
+        {requestsLoading ? <p className="text-sm text-slate-500">Loading adoption requests…</p> : null}
+        {requestsError ? <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3"><p className="text-sm text-red-800">Adoption requests could not be loaded: {requestsError.message}</p><button type="button" onClick={() => refetchRequests()} className="mt-2 rounded-md bg-red-700 px-3 py-1.5 text-sm font-semibold text-white">Retry adoption requests</button></div> : null}
+        {!requestsLoading && !requestsError && adoptionRequests.length === 0 ? <p className="text-sm text-slate-500">No adoption requests for this department.</p> : null}
+        {!requestsLoading && !requestsError && adoptionRequests.map((item) => (
           <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 border border-slate-100 rounded-lg p-3" data-testid={`adoption-request-${item.id}`}>
             <div><p className="text-sm font-semibold text-slate-900">{item.catalogEntry?.title || 'Catalog solution'} · {item.fromDepartment?.shortName} → {item.toDepartment?.shortName}</p><p className="text-xs text-slate-600 mt-1">{item.note}</p><p className="text-xs text-slate-500 mt-1">Requested {new Date(item.at).toLocaleDateString()}</p></div>
             <div className="flex items-center gap-2"><StatusBadge status={item.status} />{item.toDepartmentId === actorDepartmentId && item.status === 'Requested' ? <button type="button" onClick={() => acknowledge(item.id)} data-testid={`acknowledge-adoption-${item.id}`} className="px-3 py-1.5 rounded-md bg-emerald-600 text-white text-xs font-semibold">Acknowledge</button> : null}</div>

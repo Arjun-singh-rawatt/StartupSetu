@@ -42,6 +42,10 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
     unit: kpi.unit,
   }));
   const payments = milestones.map((milestone) => ({ milestone, payment: milestone.payment })).filter((entry) => entry.payment);
+  const recommendedOutcome = pilot.decisionPack?.recommendation?.outcome;
+  const effectiveDecisionOutcome = pilot.status === 'Terminated'
+    ? 'DoNotScale'
+    : decisionOutcome || (['Scale', 'Extend', 'DoNotScale'].includes(recommendedOutcome) ? recommendedOutcome : '');
 
   function formFor(milestone) {
     return forms[milestone.id] || {};
@@ -132,11 +136,7 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
   }
 
   async function recordDecision() {
-    const outcome = decisionOutcome || (pilot.status === 'Terminated'
-      ? 'DoNotScale'
-      : ['Scale', 'Extend', 'DoNotScale'].includes(pilot.decisionPack?.recommendation?.outcome)
-        ? pilot.decisionPack.recommendation.outcome
-        : 'DoNotScale');
+    const outcome = effectiveDecisionOutcome || 'DoNotScale';
     const extensionMilestones = outcome === 'Extend'
       ? [{ ...extensionMilestone, amount: Number(extensionMilestone.amount), dueWeek: Number(extensionMilestone.dueWeek) }]
       : undefined;
@@ -385,22 +385,25 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
               <h4 className="font-semibold text-slate-900">Officer decision</h4>
               <div className="grid sm:grid-cols-2 gap-3">
                 <label className="text-xs text-slate-600">Outcome
-                  <select value={decisionOutcome || (pilot.status === 'Terminated' ? 'DoNotScale' : '')} onChange={(event) => setDecisionOutcome(event.target.value)} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" data-testid="decision-outcome">
-                    <option value="">Select final outcome</option><option value="Scale">Scale</option><option value="Extend">Extend</option><option value="DoNotScale">Do not scale</option>
+                  <select value={effectiveDecisionOutcome} onChange={(event) => setDecisionOutcome(event.target.value)} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" data-testid="decision-outcome">
+                    {pilot.status !== 'Terminated' ? <option value="">Select final outcome</option> : null}
+                    {pilot.status !== 'Terminated' ? <option value="Scale">Scale</option> : null}
+                    {pilot.status !== 'Terminated' ? <option value="Extend">Extend</option> : null}
+                    <option value="DoNotScale">Do not scale</option>
                   </select>
                 </label>
-                <label className="text-xs text-slate-600">Justification {decisionOutcome && decisionOutcome !== pilot.decisionPack.recommendation.outcome ? '(required to override recommendation)' : '(required)'}
+              <label className="text-xs text-slate-600">Justification {effectiveDecisionOutcome && effectiveDecisionOutcome !== pilot.decisionPack.recommendation.outcome ? '(required to override recommendation)' : '(required)'}
                   <textarea rows={2} value={decisionJustification} onChange={(event) => setDecisionJustification(event.target.value)} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" data-testid="decision-justification" />
                 </label>
               </div>
-              {(decisionOutcome || pilot.decisionPack.recommendation.outcome) === 'Extend' ? (
+              {effectiveDecisionOutcome === 'Extend' ? (
                 <div className="grid sm:grid-cols-3 gap-3 rounded-lg bg-slate-50 p-3" data-testid="extension-milestone-form">
                   <label className="text-xs text-slate-600">New milestone name<input value={extensionMilestone.name} onChange={(event) => setExtensionMilestone((current) => ({ ...current, name: event.target.value }))} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" /></label>
                   <label className="text-xs text-slate-600">Additional budget (INR)<input type="number" min="0" value={extensionMilestone.amount} onChange={(event) => setExtensionMilestone((current) => ({ ...current, amount: event.target.value }))} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" /></label>
                   <label className="text-xs text-slate-600">Due week<input type="number" min="1" step="1" value={extensionMilestone.dueWeek} onChange={(event) => setExtensionMilestone((current) => ({ ...current, dueWeek: event.target.value }))} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" /></label>
                 </div>
               ) : null}
-              <button type="button" disabled={!(decisionOutcome || pilot.status === 'Terminated' || ['Scale', 'Extend', 'DoNotScale'].includes(pilot.decisionPack.recommendation.outcome)) || !decisionJustification.trim()} onClick={() => runAction(recordDecision)} data-testid="record-pilot-decision" className="px-4 py-2 rounded-md bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50">Record officer decision</button>
+              <button type="button" disabled={!effectiveDecisionOutcome || !decisionJustification.trim()} onClick={() => runAction(recordDecision)} data-testid="record-pilot-decision" className="px-4 py-2 rounded-md bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50">Record officer decision</button>
             </div>
           ) : null}
         </section>

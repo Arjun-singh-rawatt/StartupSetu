@@ -25,10 +25,9 @@ function computeNextAction(store, actor) {
     const decisionPending = ownPilots.find((pilot) => {
       if (!['Completed', 'Terminated'].includes(pilot.status)) return false;
       if (!pilot.decision) return true;
-      return pilot.status === 'Completed'
-        && pilot.decision.outcome === 'Extend'
-        && pilot.completedAt
-        && new Date(pilot.completedAt) > new Date(pilot.decision.at);
+      if (pilot.decision.outcome !== 'Extend') return false;
+      if (pilot.status === 'Terminated') return true;
+      return Boolean(pilot.completedAt && new Date(pilot.completedAt) > new Date(pilot.decision.at));
     });
     if (decisionPending) {
       return { title: 'Record a pilot decision', detail: `"${decisionPending.title}" is ready for a Scale, Extend, or Do not scale decision.`, targetTab: 'pilots' };
@@ -127,7 +126,7 @@ function computeDashboardSummary(store, actor) {
         { label: 'Department challenges', value: challenges.length },
         { label: 'Applicants', value: proposals.length },
         { label: 'Pilots', value: pilots.length },
-        { label: 'Payments awaiting release', value: pilots.reduce((count, pilot) => count + (pilot.milestones || []).filter((milestone) => milestone.status === 'Validated').length, 0) },
+        { label: 'Payments awaiting release', value: pilots.filter((pilot) => ['Active', 'Completed', 'Decided'].includes(pilot.status)).reduce((count, pilot) => count + (pilot.milestones || []).filter((milestone) => milestone.status === 'Validated' && !milestone.payment).length, 0) },
         { label: 'Adoption requests to acknowledge', value: (store.adoptionRequests || []).filter((item) => item.toDepartmentId === actor.personaId && item.status === 'Requested').length },
       ],
     };

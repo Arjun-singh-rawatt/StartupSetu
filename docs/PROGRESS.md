@@ -1,7 +1,7 @@
 # StartupSetu Progress Tracker
 
 ## NEXT
-Phase 4, Task 7 - CodeRabbit review gate is pending explicit authorization to send the Phase 4 diff to the external CodeRabbit service; then tag `phase-4-done`.
+Phase 5, Task 1 - implement the Playwright multi-role E2E workflow and run all test layers with `npm test`.
 
 ## DONE
 - [setup] Initialized `docs/PROGRESS.md`, `.agents/rules/startupsetu.md`, Conductor context + Phases 1–5 tracks, and branch `build/startupsetu-v1`.
@@ -24,9 +24,10 @@ Phase 4, Task 7 - CodeRabbit review gate is pending explicit authorization to se
 - [phase-4/task-3] Added audited catalog entries on Scale decisions, officer catalog filtering/detail with validated KPI outcomes, and cross-department adoption requests with owner-only acknowledgment. API tests verify exactly one entry, filtering, and visibility after refresh; focused tests pass (12/12).
 - [phase-4/task-4] Added officer Audit Trail and validator Audit Log pages with entity filters and Verify integrity results; added DEMO_MODE-gated `npm run demo:tamper`. API tests verify role access, filtering, and detection of a persisted edit without restarting the server; focused tests pass (14/14), build passes.
 - [phase-4/task-5] Completed role-specific server-derived dashboard counts and Next-action priorities for Officer, Startup, Evaluator, and Validator; placed the card on each role's home queue and replaced the generic dashboard stub. Added missing loading/error/empty states to challenge, proposal, profile, and evaluation lists; focused tests pass (16/16), build passes.
-- [phase-4/task-6] Added the cross-role steps 8-10 workflow (complete, Scale, catalog adoption, owner acknowledgment, audit verification, persisted restart reads) plus N12-N14 coverage. Full suite passes (50/50), production build and `git diff --check` pass.
-- [phase-4/review-round-1] Reviewed seven CodeRabbit findings; fixed all seven, including post-completion payment release, catalog detail/error handling, repeated decisions after extension, applicant retry state, and role-scoped milestone counts. Added regression coverage for payment after a final decision; full suite passes (50/50) and production build succeeds.
-- [phase-4/task-7] Acceptance tests, production build, and local diff check pass. Final CodeRabbit review is pending because automatic approval review rejected sending the private repository diff externally without explicit user authorization. No phase tag created yet.
+- [phase-4/task-6] Added the cross-role steps 8-10 workflow (complete, Scale, catalog adoption, owner acknowledgment, audit verification, persisted restart reads) plus N12-N14 coverage. Full suite passes (51/51), production build and `git diff --check` pass.
+- [phase-4/review-round-1] Reviewed seven findings and fixed all seven, including post-completion payment release, catalog detail/error handling, repeated decisions after extension, applicant retry state, and role-scoped milestone counts.
+- [phase-4/review-round-2] CodeRabbit reviewed only the committed diff from `13bed3c` through Phase 4 commit `71ddead`. Fixed five valid findings: unpaid payment counts, extension followed by termination, terminated-pilot decision options, adoption-request loading/errors, and displayed/submitted decision alignment. No further review round was run under the two-round limit.
+- [phase-4/task-7] Acceptance verification passes: 51/51 tests, production build, `git diff --check`, and the CodeRabbit major-severity gate. Tagged `phase-4-done`.
 
 ## DECISIONS
 - **GSD workflow:** Execute each phase in clean-context waves (`gsd-execute-phase` / `gsd-plan-phase` per task or small task group) and verify each phase against its Section 9 Accept criteria (`gsd-verify-work`).
@@ -44,4 +45,4 @@ Phase 4, Task 7 - CodeRabbit review gate is pending explicit authorization to se
 None for Phase 3.
 
 ## RESUME HERE
-Phase 4 implementation is complete through Task 6, with seven valid review findings fixed. Task 7 awaits explicit authorization to send the Phase 4 diff to CodeRabbit for the final review round; then complete verification and tag `phase-4-done`.
+Phase 4 is complete and tagged `phase-4-done`. Continue at Phase 5, Task 1: multi-role Playwright E2E and a single `npm test` command for all test layers.

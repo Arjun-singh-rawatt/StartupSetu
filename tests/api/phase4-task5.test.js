@@ -56,4 +56,20 @@ describe('Phase 4 Task 5 — role-specific next actions and dashboard summaries'
     expect(response.body.nextAction.targetTab).toBe('pilots');
     expect(response.body.summary.cards.find((card) => card.label === 'Payments awaiting release').value).toBe(1);
   });
+
+  it('excludes terminated pilot payments and prompts for a final decision after extension termination', async () => {
+    const store = JSON.parse(await fs.readFile(env.storePath, 'utf8'));
+    const pilot = store.pilots.find((item) => item.id === 'pl-active-1');
+    pilot.status = 'Terminated';
+    pilot.milestones[0].status = 'Validated';
+    pilot.decision = { outcome: 'Extend', at: '2026-01-01T00:00:00.000Z' };
+    pilot.decisionHistory = [pilot.decision];
+    await fs.writeFile(env.storePath, JSON.stringify(store, null, 2), 'utf8');
+    clearStoreCache();
+
+    const officerToken = await token('officer', 'dept-mohua');
+    const response = await request(app).get('/api/demo/me').set('Authorization', `Bearer ${officerToken}`);
+    expect(response.body.nextAction.title).toBe('Record a pilot decision');
+    expect(response.body.summary.cards.find((card) => card.label === 'Payments awaiting release').value).toBe(0);
+  });
 });
