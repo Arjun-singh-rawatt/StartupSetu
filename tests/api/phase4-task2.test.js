@@ -79,6 +79,22 @@ describe('Phase 4 Task 2 — pilot completion and decision failure paths', () =>
     expect(decision.body.pilot.decision.outcome).toBe('DoNotScale');
   });
 
+  it('releases a validated milestone payment after completion and decision', async () => {
+    await makeCompletedPilot('Active');
+    const officerToken = await token('officer', 'dept-mohua');
+    await request(app).post('/api/pilots/pl-active-1/complete')
+      .set('Authorization', `Bearer ${officerToken}`).send({}).expect(200);
+    await request(app).post('/api/pilots/pl-active-1/decision')
+      .set('Authorization', `Bearer ${officerToken}`)
+      .send({ outcome: 'DoNotScale', justification: 'The trial did not meet scale criteria.' }).expect(200);
+
+    const payment = await request(app)
+      .post('/api/pilots/pl-active-1/milestones/ms-1/payment')
+      .set('Authorization', `Bearer ${officerToken}`).send({});
+    expect(payment.status).toBe(200);
+    expect(payment.body.payment.amount).toBeGreaterThan(0);
+  });
+
   it('reopens an extended pilot with additional pending milestones and department-visible updates', async () => {
     await makeCompletedPilot();
     const officerToken = await token('officer', 'dept-mohua');

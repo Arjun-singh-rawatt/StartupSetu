@@ -22,7 +22,14 @@ function computeNextAction(store, actor) {
     if (readyToComplete) {
       return { title: 'Complete a validated pilot', detail: `All milestones for "${readyToComplete.title}" are validated.`, targetTab: 'pilots' };
     }
-    const decisionPending = ownPilots.find((pilot) => ['Completed', 'Terminated'].includes(pilot.status) && !pilot.decision);
+    const decisionPending = ownPilots.find((pilot) => {
+      if (!['Completed', 'Terminated'].includes(pilot.status)) return false;
+      if (!pilot.decision) return true;
+      return pilot.status === 'Completed'
+        && pilot.decision.outcome === 'Extend'
+        && pilot.completedAt
+        && new Date(pilot.completedAt) > new Date(pilot.decision.at);
+    });
     if (decisionPending) {
       return { title: 'Record a pilot decision', detail: `"${decisionPending.title}" is ready for a Scale, Extend, or Do not scale decision.`, targetTab: 'pilots' };
     }
@@ -132,7 +139,7 @@ function computeDashboardSummary(store, actor) {
       cards: [
         { label: 'Applications', value: proposals.length },
         { label: 'Pilots', value: pilots.length },
-        { label: 'Milestones needing work', value: pilots.reduce((count, pilot) => count + (pilot.milestones || []).filter((milestone) => ['Pending', 'ChangesRequested'].includes(milestone.status)).length, 0) },
+        { label: 'Milestones needing work', value: pilots.filter((pilot) => pilot.status === 'Active').reduce((count, pilot) => count + (pilot.milestones || []).filter((milestone) => ['Pending', 'ChangesRequested'].includes(milestone.status)).length, 0) },
         { label: 'Payments received', value: pilots.reduce((count, pilot) => count + (pilot.milestones || []).filter((milestone) => Boolean(milestone.payment)).length, 0) },
       ],
     };

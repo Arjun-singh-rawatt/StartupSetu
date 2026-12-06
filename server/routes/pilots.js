@@ -495,7 +495,9 @@ export function createPilotsRouter() {
         const pilot = findVisiblePilot(draft, req.actor, req.params.pilotId);
         if (!pilot) throw new AppError(404, 'NOT_FOUND', 'Pilot not found');
         if (pilot.status === 'Terminated') throw new AppError(409, 'PILOT_TERMINATED', 'Payments are blocked for a terminated pilot');
-        if (pilot.status !== 'Active') throw new AppError(409, 'PILOT_NOT_ACTIVE', 'Payments can only be released for an active pilot');
+        if (!['Active', 'Completed', 'Decided'].includes(pilot.status)) {
+          throw new AppError(409, 'PILOT_NOT_PAYABLE', 'Payments can only be released before termination');
+        }
         const milestone = (pilot.milestones || []).find((item) => item.id === req.params.milestoneId);
         if (!milestone) throw new AppError(404, 'NOT_FOUND', 'Milestone not found');
         if (milestone.payment) throw new AppError(409, 'PAYMENT_ALREADY_RELEASED', 'Payment has already been released for this milestone');

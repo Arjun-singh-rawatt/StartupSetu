@@ -22,13 +22,13 @@ export function ScaleCatalogPage() {
   const { data, loading, error, refetch: refetchList } = useApi(listUrl);
   const entries = data?.entries || [];
   const selected = entries.find((entry) => entry.id === selectedId) || entries[0] || null;
-  const { data: detailData, loading: detailLoading, refetch: refetchDetail } = useApi(
+  const { data: detailData, loading: detailLoading, error: detailError, refetch: refetchDetail } = useApi(
     selected ? `/api/catalog/${selected.id}` : null,
     { enabled: Boolean(selected), deps: [selected?.id] },
   );
   const { data: requestData, refetch: refetchRequests } = useApi('/api/catalog/adoption-requests');
   const adoptionRequests = requestData?.requests || [];
-  const detail = detailData?.entry?.id === selected?.id ? detailData : null;
+  const detail = detailData?.entry?.id === selected?.id ? detailData.entry : null;
   const selectedRequests = detailData?.adoptionRequests || [];
   const alreadyRequested = selectedRequests.some((item) => item.fromDepartmentId === actorDepartmentId && ['Requested', 'Acknowledged'].includes(item.status));
 
@@ -92,7 +92,12 @@ export function ScaleCatalogPage() {
             ))}
           </nav>
 
-          {detailLoading && !detail ? <p className="text-sm text-slate-500 py-4">Loading solution details…</p> : detail ? (
+          {detailLoading && !detail ? <p className="text-sm text-slate-500 py-4">Loading solution details…</p> : detailError ? (
+            <div className="rounded-xl border border-red-200 bg-red-50 p-4" role="alert">
+              <p className="text-sm text-red-800">Solution details could not be loaded: {detailError.message}</p>
+              <button type="button" onClick={() => refetchDetail()} className="mt-3 rounded-md bg-red-700 px-3 py-1.5 text-sm font-semibold text-white">Retry</button>
+            </div>
+          ) : detail ? (
             <article className="bg-white border border-slate-200 rounded-xl p-5 space-y-4" data-testid="catalog-entry-detail">
               <div className="flex flex-wrap justify-between gap-3">
                 <div><p className="text-xs text-slate-500">{detail.sector} · {detail.startupName}</p><h2 className="text-lg font-bold text-slate-900 mt-1">{detail.title}</h2></div>

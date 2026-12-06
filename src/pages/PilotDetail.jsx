@@ -400,7 +400,7 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
                   <label className="text-xs text-slate-600">Due week<input type="number" min="1" step="1" value={extensionMilestone.dueWeek} onChange={(event) => setExtensionMilestone((current) => ({ ...current, dueWeek: event.target.value }))} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" /></label>
                 </div>
               ) : null}
-              <button type="button" disabled={!decisionJustification.trim()} onClick={() => runAction(recordDecision)} data-testid="record-pilot-decision" className="px-4 py-2 rounded-md bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50">Record officer decision</button>
+              <button type="button" disabled={!(decisionOutcome || pilot.status === 'Terminated' || ['Scale', 'Extend', 'DoNotScale'].includes(pilot.decisionPack.recommendation.outcome)) || !decisionJustification.trim()} onClick={() => runAction(recordDecision)} data-testid="record-pilot-decision" className="px-4 py-2 rounded-md bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50">Record officer decision</button>
             </div>
           ) : null}
         </section>
