@@ -17,7 +17,7 @@ All library APIs and versions verified via Context7 and `package.json`.
 | Frontend | `recharts` | `2.15.4` (resolved; declared `^2.12.7`) | Pilot KPI charts (`ResponsiveContainer`, `BarChart`) | `/recharts/recharts` |
 | Testing | `vitest` | `^2.1.9` | Unit & API test runner (Vite 5 compatible) | `/vitest-dev/vitest` |
 | Testing | `supertest` | `^7.3.2` | HTTP assertions against `createApp()` | `/forwardemail/supertest` |
-| E2E (Phase 5) | `@playwright/test` | TBD (Phase 5) | Single headless Chromium, `workers: 1` | `/microsoft/playwright` |
+| E2E | `@playwright/test` | `^1.65.2` | Single headless Chromium, four isolated role contexts, `workers: 1` | `/microsoft/playwright` |
 
 ## Notes
 - Persistence is local JSON (`server/data/store.json`) with atomic tmp+rename writes and a serialized promise queue.

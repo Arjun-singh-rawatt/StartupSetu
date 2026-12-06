@@ -159,7 +159,8 @@ export function ValidatorPilotsPage() {
   }
 
   const milestoneEvidence = selectedMilestone?.evidence || [];
-  const evidenceAllMatch = milestoneEvidence.length > 0 && milestoneEvidence.every((item) => hashChecks[item.id]?.matches === true);
+  const evidenceAllMatch = milestoneEvidence.length > 0
+    && milestoneEvidence.every((item) => hashChecks[`${activeReviewKey}:${item.id}`]?.matches === true);
 
   return (
     <div className="space-y-5" data-testid="validator-assigned-pilots">

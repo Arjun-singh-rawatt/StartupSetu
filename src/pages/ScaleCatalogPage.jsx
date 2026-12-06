@@ -28,7 +28,7 @@ export function ScaleCatalogPage() {
   );
   const { data: requestData, loading: requestsLoading, error: requestsError, refetch: refetchRequests } = useApi('/api/catalog/adoption-requests');
   const adoptionRequests = requestData?.requests || [];
-  const detail = detailData?.entry?.id === selected?.id ? detailData.entry : null;
+  const detail = selected && detailData?.entry?.id === selected.id ? detailData.entry : null;
   const selectedRequests = detailData?.adoptionRequests || [];
   const alreadyRequested = selectedRequests.some((item) => item.fromDepartmentId === actorDepartmentId && ['Requested', 'Acknowledged'].includes(item.status));
 

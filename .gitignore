@@ -6,3 +6,6 @@ dist
 server/data/store.json
 server/data/store.json.tmp
 server/data/uploads/
+.npm-cache/
+.playwright-browsers/
+test-results/
