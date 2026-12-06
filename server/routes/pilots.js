@@ -587,6 +587,7 @@ export function createPilotsRouter() {
       }
       const justification = typeof req.body?.justification === 'string' ? req.body.justification.trim() : '';
       if (!justification) throw new AppError(400, 'JUSTIFICATION_REQUIRED', 'A decision justification is required');
+      let catalogEntryId = null;
 
       const { result } = await mutate((draft) => {
         const pilot = findVisiblePilot(draft, req.actor, req.params.pilotId);
@@ -655,6 +656,37 @@ export function createPilotsRouter() {
             + extensionMilestones.reduce((sum, milestone) => sum + milestone.amount, 0);
         } else {
           transitionPilot(pilot, 'Decided');
+          if (outcome === 'Scale') {
+            draft.catalogEntries ||= [];
+            if (draft.catalogEntries.some((entry) => entry.pilotId === pilot.id)) {
+              throw new AppError(409, 'CATALOG_ENTRY_EXISTS', 'A catalog entry already exists for this pilot');
+            }
+            const startup = (draft.startups || []).find((item) => item.id === pilot.startupId);
+            catalogEntryId = nextId('cat');
+            decision.catalogEntryId = catalogEntryId;
+            draft.catalogEntries.push({
+              id: catalogEntryId,
+              pilotId: pilot.id,
+              departmentId: pilot.departmentId,
+              startupId: pilot.startupId,
+              startupName: startup?.name || 'Startup',
+              title: pilot.title,
+              sector: challenge?.sector || 'Unspecified',
+              summary: proposal?.proposedSolution || proposal?.solutionTitle || pilot.title,
+              kpiOutcomes: pack.kpis.map((kpi) => ({
+                id: kpi.id,
+                name: kpi.name,
+                unit: kpi.unit,
+                value: kpi.value,
+                target: kpi.target,
+                achievementPct: kpi.achievementPct,
+                validatorOutcomes: kpi.validatorOutcomes,
+              })),
+              cost: pack.budget.approved,
+              validatedBy: [...new Set((pilot.milestones || []).map((milestone) => milestone.validation?.by).filter(Boolean))].join(', '),
+              createdAt: at,
+            });
+          }
         }
         return pilot;
       }, {
@@ -663,7 +695,7 @@ export function createPilotsRouter() {
         action: 'PILOT_DECISION_RECORDED',
         entityType: 'pilot',
         entityId: req.params.pilotId,
-        details: { outcome, justification },
+        get details() { return { outcome, justification, catalogEntryId }; },
       });
       const store = await getStore();
       res.json({ pilot: expandPilot(store, result) });

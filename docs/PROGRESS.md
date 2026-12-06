@@ -1,7 +1,7 @@
 # StartupSetu Progress Tracker
 
 ## NEXT
-Phase 4, Task 3 - add Scale Catalog browsing, filters, validated KPI detail, cross-department adoption requests, and owner acknowledgment.
+Phase 4, Task 4 - add officer and validator audit pages with entity filters, integrity verification, and the demo tamper script.
 
 ## DONE
 - [setup] Initialized `docs/PROGRESS.md`, `.agents/rules/startupsetu.md`, Conductor context + Phases 1–5 tracks, and branch `build/startupsetu-v1`.
@@ -21,6 +21,7 @@ Phase 4, Task 3 - add Scale Catalog browsing, filters, validated KPI detail, cro
 - [phase-3/task-7] Completed acceptance verification and both allowed CodeRabbit rounds. Fixed all findings from both rounds, added regression coverage, and verified `npm test` (31/31), production build, and `git diff --check`; tagged `phase-3-done`.
 - [phase-4/task-1] Added a pure decision pack computed from KPI readings, milestone validations, evidence integrity, budget, and validator findings; added scoped officer decision API and decision panel with justification and extension milestone inputs. Focused tests pass (5/5).
 - [phase-4/task-2] Added officer pilot completion after all milestones validate, decision failure-path coverage, DoNotScale, Extend with added pending milestones and budget, and the Terminated → DoNotScale-only rule. Cross-role refresh and N12 are covered; focused tests pass (9/9).
+- [phase-4/task-3] Added audited catalog entries on Scale decisions, officer catalog filtering/detail with validated KPI outcomes, and cross-department adoption requests with owner-only acknowledgment. API tests verify exactly one entry, filtering, and visibility after refresh; focused tests pass (12/12).
 
 ## DECISIONS
 - **GSD workflow:** Execute each phase in clean-context waves (`gsd-execute-phase` / `gsd-plan-phase` per task or small task group) and verify each phase against its Section 9 Accept criteria (`gsd-verify-work`).

@@ -17,6 +17,7 @@ import { useApi } from './api/useApi.js';
 const MyPilotPage = lazy(() => import('./pages/MyPilotPage.jsx').then((module) => ({ default: module.MyPilotPage })));
 const OfficerPilotsPage = lazy(() => import('./pages/OfficerPilotsPage.jsx').then((module) => ({ default: module.OfficerPilotsPage })));
 const ValidatorPilotsPage = lazy(() => import('./pages/ValidatorPilotsPage.jsx').then((module) => ({ default: module.ValidatorPilotsPage })));
+const ScaleCatalogPage = lazy(() => import('./pages/ScaleCatalogPage.jsx').then((module) => ({ default: module.ScaleCatalogPage })));
 
 function AppShell() {
   const [session, setSession] = useState(() => getDemoSession());
@@ -80,6 +81,9 @@ function AppShell() {
       }
       if (safeTab === 'pilots') {
         return <OfficerPilotsPage />;
+      }
+      if (safeTab === 'scale-catalog') {
+        return <ScaleCatalogPage />;
       }
     }
     if (actor.role === 'startup') {
