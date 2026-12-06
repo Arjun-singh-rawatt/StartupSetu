@@ -6,5 +6,5 @@
 - [x] Task: `docs/DEMO_SCRIPT.md` (5-minute path: exact personas, clicks, what to say, which seeded items to show: exemption, ineligible, override justification, integrity mismatch rejection, tamper detection, cross-department adoption).
 - [x] Task: `docs/IMPLEMENTED_FEATURES.md`: truthful table *Feature · Status (Real / Fallback / Simulated / Not built) · How to demo*; list production-roadmap items (DigiLocker/GeM SSO, real DB, PFMS/GeM integration, real payments, notifications).
 - [x] Task: README: setup (PowerShell), env vars, scripts, demo reset, test commands.
-- [ ] Task: Final CodeRabbit on the full branch (awaiting explicit authorization for Phase 5 external review); tag `v1-demo` only after review and acceptance.
-- [ ] Task: Phase 5 Verification, CodeRabbit Gate, and tag `v1-demo` (full `npm test` passed; external review authorization pending).
+- [x] Task: Final CodeRabbit on the Phase 5 commit range `8e6e98e..9c00475`; major gate passed. Fixed the one valid minor fixture-cleanup finding. Review persistence returned EPERM after findings were emitted.
+- [ ] Task: Phase 5 Verification and tag `v1-demo`. Automated tests/build and static checks pass; the under-five-minute unaided Guided Demo acceptance criterion has not been demonstrated, so do not tag yet.

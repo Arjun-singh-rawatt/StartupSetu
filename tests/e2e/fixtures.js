@@ -70,9 +70,15 @@ export const test = base.extend({
       if (!hasExited()) throw new Error('E2E server did not stop after SIGTERM/SIGKILL.');
     }
 
-    await start();
-    await use({ baseURL, storePath: env.storePath, uploadsDir: env.uploadsDir, restart: async () => { await stop(); await start(); } });
-    await stop();
-    await env.cleanup();
+    try {
+      await start();
+      await use({ baseURL, storePath: env.storePath, uploadsDir: env.uploadsDir, restart: async () => { await stop(); await start(); } });
+    } finally {
+      try {
+        await stop();
+      } finally {
+        await env.cleanup();
+      }
+    }
   }, { scope: 'worker' }],
 });

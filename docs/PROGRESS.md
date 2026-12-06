@@ -1,7 +1,7 @@
 # StartupSetu Progress Tracker
 
 ## NEXT
-Phase 5 review gate - README and feature/demo docs are complete. Full `npm test` passes (11 unit + 40 API + 1 Playwright), including production build. `git diff --check` passes. Await explicit authorization to submit the Phase 5 range to CodeRabbit; then fix valid findings and tag `v1-demo` only after the review gate passes.
+Phase 5 release acceptance - CodeRabbit reviewed committed range `8e6e98e..9c00475`; its major gate passed with one minor fixture-cleanup finding, now fixed. Full suite/build and `git diff --check` pass. The spec's requirement that a new user complete the loop unaided in under five minutes using only the Guided Demo panel remains unverified; validate/improve this before creating `v1-demo`.
 
 ## DONE
 - [setup] Initialized `docs/PROGRESS.md`, `.agents/rules/startupsetu.md`, Conductor context + Phases 1–5 tracks, and branch `build/startupsetu-v1`.
@@ -34,7 +34,9 @@ Phase 5 review gate - README and feature/demo docs are complete. Full `npm test`
 - [phase-5/task-4] Added the five-minute guided demo script with exact seeded personas, role handoffs, clicks, presenter notes, and required scenarios. Documented that full clean-reset milestone work exceeds the five-minute talk allocation and should only be presented as a completed flow if timed on the actual demo setup.
 - [phase-5/task-5] Added a truthful Real / Fallback / Simulated / Not built feature table and production roadmap covering SSO, managed database, PFMS/GeM, real payments, and notifications. Clearly labels local JSON storage, deterministic/mock AI, simulated ledger payments, and evidence-integrity limits.
 - [phase-5/task-6] Added a clean-clone PowerShell README covering runtime requirements, ignored local Chromium installation, process environment configuration, two-terminal development, demo reset/tamper, and test/build scripts.
-- [phase-5/verification] Full `npm.cmd test` passes: 11 unit tests, 40 API tests, production Vite build, and 1 Chromium Playwright golden-path test. `git diff --check` passes. Phase 5 CodeRabbit review/tag gate remains pending authorization and review.
+- [phase-5/verification] Full `npm.cmd test` passes: 11 unit tests, 40 API tests, production Vite build, and 1 Chromium Playwright golden-path test. `git diff --check` passes. Final CodeRabbit review was subsequently completed; release remains pending the timed unaided-demo acceptance check.
+- [phase-5/review-round-1] Authenticated CodeRabbit CLI reviewed only committed Phase 5 range `8e6e98e..9c00475` (17 changed files). Major gate passed; one valid minor finding about cleanup if E2E server readiness fails was fixed with nested `try/finally`. CLI emitted review completion but its local review-card persistence returned EPERM.
+- [phase-5/final-verification] After the review fix, `npm.cmd test` passes (11 unit + 40 API + 1 Playwright E2E), the production build succeeds, `test:e2e` passes independently, and `git diff --check` passes. E2E also confirms zero browser console errors and no 1366px horizontal overflow at all 21 handoffs. `alert()` search has no matches.
 
 ## DECISIONS
 - **GSD workflow:** Execute each phase in clean-context waves (`gsd-execute-phase` / `gsd-plan-phase` per task or small task group) and verify each phase against its Section 9 Accept criteria (`gsd-verify-work`).
@@ -48,9 +50,10 @@ Phase 5 review gate - README and feature/demo docs are complete. Full `npm test`
 - **Phase 3 review round 2:** Fixed all 14 findings, including submission-bound validator decisions, draft isolation across revisions, evidence ownership, safe file delivery, KPI date handling, and error/pending UI states. No findings were rejected; the two-round review limit was respected.
 - **Phase 4 extension transition:** An officer-approved extension returns a completed pilot to `Active` with new pending milestones; final Scale / DoNotScale decisions transition to `Decided`.
 - **Phase 5 Playwright docs:** Context7 tools were unavailable. Used official Playwright documentation and recorded installed `@playwright/test@1.65.2`; browser setup is a single Chromium install.
+- **Phase 5 CodeRabbit review:** The authenticated CLI reviewed only the explicitly authorized committed range. One valid minor lifecycle cleanup finding was fixed. No second review round was run.
 
 ## KNOWN ISSUES
-None for Phase 3.
+Phase 5 release acceptance remains: verify that a new presenter can complete the whole loop unaided in under five minutes using only the in-app Guided Demo panel. The current demo script says a clean-reset manual run may exceed five minutes; do not tag `v1-demo` until this is resolved and demonstrated.
 
 ## RESUME HERE
-Phase 4 is complete and tagged `phase-4-done`. Phase 5 implementation tasks 1–6 are complete. Run full `npm test` and `git diff --check`; then request explicit authorization to send the Phase 5 diff to CodeRabbit. The prior external-review authorization covered Phase 4 only. Do not tag `v1-demo` until the external review gate is authorized and passes.
+Phase 4 is complete and tagged `phase-4-done`. Phase 5 implementation tasks and CodeRabbit review are complete. Tests/build pass and the review finding is fixed. Before release, resolve the unverified Section 9 acceptance: a new presenter must complete the complete loop in under five minutes using only the in-app Guided Demo panel. Demo script at `docs/DEMO_SCRIPT.md` notes that a clean-reset manual run can take longer; do not create or push `v1-demo` until the time/accessibility acceptance is demonstrated.
