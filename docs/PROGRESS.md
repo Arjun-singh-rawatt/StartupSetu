@@ -1,7 +1,7 @@
 # StartupSetu Progress Tracker
 
 ## NEXT
-Phase 5 release acceptance - CodeRabbit reviewed committed range `8e6e98e..9c00475`; its major gate passed with one minor fixture-cleanup finding, now fixed. Homepage polish is complete. The spec's requirement that a new user complete the loop unaided in under five minutes using only the Guided Demo panel remains unverified; validate/improve this before creating `v1-demo`.
+Phase 5 release acceptance - CodeRabbit reviewed committed range `8e6e98e..9c00475`; its major gate passed with one minor fixture-cleanup finding, now fixed. Homepage polish and the in-app assistant MVP are complete. The spec's requirement that a new user complete the full loop unaided in under five minutes using in-app guidance remains unverified; validate/improve this before creating `v1-demo`.
 
 ## DONE
 - [setup] Initialized `docs/PROGRESS.md`, `.agents/rules/startupsetu.md`, Conductor context + Phases 1–5 tracks, and branch `build/startupsetu-v1`.
@@ -38,6 +38,7 @@ Phase 5 release acceptance - CodeRabbit reviewed committed range `8e6e98e..9c004
 - [phase-5/review-round-1] Authenticated CodeRabbit CLI reviewed only committed Phase 5 range `8e6e98e..9c00475` (17 changed files). Major gate passed; one valid minor finding about cleanup if E2E server readiness fails was fixed with nested `try/finally`. CLI emitted review completion but its local review-card persistence returned EPERM.
 - [phase-5/final-verification] After the review fix, `npm.cmd test` passes (11 unit + 40 API + 1 Playwright E2E), the production build succeeds, `test:e2e` passes independently, and `git diff --check` passes. E2E also confirms zero browser console errors and no 1366px horizontal overflow at all 21 handoffs. `alert()` search has no matches.
 - [ux/homepage-redesign] Recreated the Welcome screen to match the supplied GovTech reference: navy workflow header, custom Parliament line art, centered role heading, and four responsive color-coded persona cards. Persona options are API-driven; API-load/session errors are visible. All four session entries return 200, the Guided Demo opens, 1440/768/375 layouts have no horizontal overflow, and the role-switch browser pass reports zero console errors. Fixed stale `/api/demo/me` data overriding the active role during fast role switches without changing server permissions. Production build and full suite pass.
+- [assistant/mvp] Replaced the horizontal Guided Demo entry with a reusable floating assistant. Added deterministic role-aware and page-aware guidance for all four roles, suggested questions, safe navigation actions, session-persisted conversations per role/persona, minimize/close/new-chat controls, and an explicit “not live AI” disclosure. `npm.cmd test` passes: 19 unit tests, 40 API tests, production build, and 2 Chromium E2E tests (assistant plus golden path); `git diff --check` passes.
 
 ## DECISIONS
 - **GSD workflow:** Execute each phase in clean-context waves (`gsd-execute-phase` / `gsd-plan-phase` per task or small task group) and verify each phase against its Section 9 Accept criteria (`gsd-verify-work`).
@@ -54,7 +55,7 @@ Phase 5 release acceptance - CodeRabbit reviewed committed range `8e6e98e..9c004
 - **Phase 5 CodeRabbit review:** The authenticated CLI reviewed only the explicitly authorized committed range. One valid minor lifecycle cleanup finding was fixed. No second review round was run.
 
 ## KNOWN ISSUES
-Phase 5 release acceptance remains: verify that a new presenter can complete the whole loop unaided in under five minutes using only the in-app Guided Demo panel. The current demo script says a clean-reset manual run may exceed five minutes; do not tag `v1-demo` until this is resolved and demonstrated.
+Phase 5 release acceptance remains: verify that a new presenter can complete the whole loop unaided in under five minutes using only in-app guidance. Re-evaluate the timing/accessibility acceptance against the StartupSetu Assistant. Do not tag `v1-demo` until this is resolved and demonstrated.
 
 ## RESUME HERE
-Phase 4 is complete and tagged `phase-4-done`. Phase 5 implementation tasks and CodeRabbit review are complete. Tests/build pass and the review finding is fixed. Before release, resolve the unverified Section 9 acceptance: a new presenter must complete the complete loop in under five minutes using only the in-app Guided Demo panel. Demo script at `docs/DEMO_SCRIPT.md` notes that a clean-reset manual run can take longer; do not create or push `v1-demo` until the time/accessibility acceptance is demonstrated.
+Phase 4 is complete and tagged `phase-4-done`. Phase 5 implementation tasks and CodeRabbit review are complete. The StartupSetu Assistant MVP is implemented and `npm.cmd test` passes (19 unit, 40 API, build, and 2 Chromium E2E tests). Before release, resolve the unverified Section 9 acceptance: a new presenter must complete the full loop in under five minutes using in-app guidance. Demo script at `docs/DEMO_SCRIPT.md` notes that a clean-reset manual run can take longer; do not create or push `v1-demo` until the time/accessibility acceptance is demonstrated.

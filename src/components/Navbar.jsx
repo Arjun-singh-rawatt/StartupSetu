@@ -1,7 +1,7 @@
 import React from 'react';
-import { ArrowLeftRight, Compass, ShieldCheck } from 'lucide-react';
+import { ArrowLeftRight, ShieldCheck } from 'lucide-react';
 
-export function Navbar({ actor, onSwitchRole, showDemoGuide, onToggleDemoGuide }) {
+export function Navbar({ actor, onSwitchRole }) {
   return (
     <header className="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0">
       <div className="flex items-center gap-3">
@@ -20,20 +20,6 @@ export function Navbar({ actor, onSwitchRole, showDemoGuide, onToggleDemoGuide }
         <span className="hidden sm:inline text-sm text-slate-600 font-medium" data-testid="active-persona-label">
           {actor?.label || actor?.personaId}
         </span>
-
-        <button
-          type="button"
-          onClick={onToggleDemoGuide}
-          data-testid="toggle-guided-demo"
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-            showDemoGuide
-              ? 'bg-indigo-50 border-indigo-200 text-indigo-700'
-              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-          }`}
-        >
-          <Compass className="w-3.5 h-3.5" />
-          Guided Demo
-        </button>
 
         <button
           type="button"

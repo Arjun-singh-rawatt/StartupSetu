@@ -1,8 +1,10 @@
-import React, { lazy, Suspense, useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useMemo } from 'react';
 import { ToastProvider } from './components/Toast.jsx';
 import { Navbar } from './components/Navbar.jsx';
 import { Sidebar, ROLE_MENUS } from './components/Sidebar.jsx';
-import { GuidedDemoPanel } from './components/GuidedDemoPanel.jsx';
+import { AssistantProvider } from './contexts/AssistantContext.jsx';
+import { AssistantWidget } from './components/assistant/AssistantWidget.jsx';
+import { createAssistantAppContext } from './services/assistantService.js';
 import { NextActionCard } from './components/NextActionCard.jsx';
 import { EmptyState } from './components/EmptyState.jsx';
 import { WelcomePage } from './pages/WelcomePage.jsx';
@@ -25,7 +27,6 @@ const AuditPage = lazy(() => import('./pages/AuditPage.jsx').then((module) => ({
 function AppShell() {
   const [session, setSession] = useState(() => getDemoSession());
   const [activeTab, setActiveTab] = useState('');
-  const [showDemoGuide, setShowDemoGuide] = useState(false);
 
   const { data: meData, loading, error, refetch: refetchMe } = useApi('/api/demo/me', {
     enabled: Boolean(session?.token),
@@ -49,6 +50,15 @@ function AppShell() {
     }
   }, [session?.actor?.role, activeTab]);
 
+  const menu = ROLE_MENUS[session?.actor?.role] || [];
+  const safeTab = menu.some((m) => m.id === activeTab) ? activeTab : menu[0]?.id || '';
+  const assistantAppContext = useMemo(() => createAssistantAppContext({
+    role: session?.actor?.role,
+    personaId: session?.actor?.personaId,
+    currentPageId: safeTab,
+    navigationDestinations: menu.map(({ id, label }) => ({ id, label })),
+  }), [session?.actor?.role, session?.actor?.personaId, safeTab, menu]);
+
   function handleSessionCreated(newSession) {
     setDemoSession(newSession);
     setSession(newSession);
@@ -60,7 +70,6 @@ function AppShell() {
     clearDemoSession();
     setSession(null);
     setActiveTab('');
-    setShowDemoGuide(false);
   }
 
   if (!session?.token) {
@@ -71,8 +80,6 @@ function AppShell() {
     && meData?.actor?.personaId === session.actor.personaId;
   const currentMeData = sameSessionActor ? meData : null;
   const actor = { ...session.actor, ...(currentMeData?.actor || {}) };
-  const menu = ROLE_MENUS[actor.role] || [];
-  const safeTab = menu.some((m) => m.id === activeTab) ? activeTab : menu[0]?.id || '';
 
   function renderContent() {
     if (loading && !currentMeData) {
@@ -133,32 +140,25 @@ function AppShell() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
-      <Navbar
-        actor={actor}
-        onSwitchRole={handleSwitchRole}
-        showDemoGuide={showDemoGuide}
-        onToggleDemoGuide={() => setShowDemoGuide((v) => !v)}
-      />
-      <GuidedDemoPanel
-        open={showDemoGuide}
-        onClose={() => setShowDemoGuide(false)}
-        currentRole={actor.role}
-      />
-      <div className="flex flex-1 min-h-0">
-        <Sidebar role={actor.role} activeTab={safeTab} onSelectTab={setActiveTab} />
-        <main className="flex-1 p-6 overflow-y-auto">
-          <div className="max-w-6xl mx-auto">
-            {['dashboard', 'evaluation-queue', 'assigned-pilots'].includes(safeTab) ? (
-              <div className="mb-5"><NextActionCard nextAction={currentMeData?.nextAction} onNavigate={setActiveTab} /></div>
-            ) : null}
-            <Suspense fallback={<div className="text-sm text-slate-500 py-8">Loading pilot workspace...</div>}>
-              {renderContent()}
-            </Suspense>
-          </div>
-        </main>
+    <AssistantProvider appContext={assistantAppContext} onNavigate={setActiveTab}>
+      <div className="min-h-screen flex flex-col bg-slate-50">
+        <Navbar actor={actor} onSwitchRole={handleSwitchRole} />
+        <div className="flex flex-1 min-h-0">
+          <Sidebar role={actor.role} activeTab={safeTab} onSelectTab={setActiveTab} />
+          <main className="flex-1 p-6 overflow-y-auto">
+            <div className="max-w-6xl mx-auto">
+              {['dashboard', 'evaluation-queue', 'assigned-pilots'].includes(safeTab) ? (
+                <div className="mb-5"><NextActionCard nextAction={currentMeData?.nextAction} onNavigate={setActiveTab} /></div>
+              ) : null}
+              <Suspense fallback={<div className="text-sm text-slate-500 py-8">Loading pilot workspace...</div>}>
+                {renderContent()}
+              </Suspense>
+            </div>
+          </main>
+          <AssistantWidget />
+        </div>
       </div>
-    </div>
+    </AssistantProvider>
   );
 }
 
