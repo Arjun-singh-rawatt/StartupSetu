@@ -1,7 +1,7 @@
 # StartupSetu Progress Tracker
 
 ## NEXT
-Phase 5, Task 5 - document truthful implemented feature statuses and production roadmap.
+Phase 5 review gate - README and feature/demo docs are complete. Full `npm test` passes (11 unit + 40 API + 1 Playwright), including production build. `git diff --check` passes. Await explicit authorization to submit the Phase 5 range to CodeRabbit; then fix valid findings and tag `v1-demo` only after the review gate passes.
 
 ## DONE
 - [setup] Initialized `docs/PROGRESS.md`, `.agents/rules/startupsetu.md`, Conductor context + Phases 1–5 tracks, and branch `build/startupsetu-v1`.
@@ -32,6 +32,9 @@ Phase 5, Task 5 - document truthful implemented feature statuses and production 
 - [phase-5/task-2] Completed the exploratory golden-path browser pass with Playwright's real Chromium, reviewed the saved role handoffs, and fixed the validator hash-check key and Scale Catalog's initial empty-selection crash found during exploration. The Antigravity browser-agent integration is unavailable in this workspace; the browser pass used the same isolated four-context real UI flow and ended with zero console errors.
 - [phase-5/task-3] Verified shared status badges and page loading/error states; added a no-horizontal-overflow assertion at 1366px to all 21 screenshot handoffs and reviewed the completed pilot at projector-scale. Chromium E2E passes with the assertions.
 - [phase-5/task-4] Added the five-minute guided demo script with exact seeded personas, role handoffs, clicks, presenter notes, and required scenarios. Documented that full clean-reset milestone work exceeds the five-minute talk allocation and should only be presented as a completed flow if timed on the actual demo setup.
+- [phase-5/task-5] Added a truthful Real / Fallback / Simulated / Not built feature table and production roadmap covering SSO, managed database, PFMS/GeM, real payments, and notifications. Clearly labels local JSON storage, deterministic/mock AI, simulated ledger payments, and evidence-integrity limits.
+- [phase-5/task-6] Added a clean-clone PowerShell README covering runtime requirements, ignored local Chromium installation, process environment configuration, two-terminal development, demo reset/tamper, and test/build scripts.
+- [phase-5/verification] Full `npm.cmd test` passes: 11 unit tests, 40 API tests, production Vite build, and 1 Chromium Playwright golden-path test. `git diff --check` passes. Phase 5 CodeRabbit review/tag gate remains pending authorization and review.
 
 ## DECISIONS
 - **GSD workflow:** Execute each phase in clean-context waves (`gsd-execute-phase` / `gsd-plan-phase` per task or small task group) and verify each phase against its Section 9 Accept criteria (`gsd-verify-work`).
@@ -50,4 +53,4 @@ Phase 5, Task 5 - document truthful implemented feature statuses and production 
 None for Phase 3.
 
 ## RESUME HERE
-Phase 4 is complete and tagged `phase-4-done`. Phase 5 Tasks 1–4 are complete. Continue with Task 5: write `docs/IMPLEMENTED_FEATURES.md` with truthful Real / Fallback / Simulated / Not built states and the production roadmap.
+Phase 4 is complete and tagged `phase-4-done`. Phase 5 implementation tasks 1–6 are complete. Run full `npm test` and `git diff --check`; then request explicit authorization to send the Phase 5 diff to CodeRabbit. The prior external-review authorization covered Phase 4 only. Do not tag `v1-demo` until the external review gate is authorized and passes.
