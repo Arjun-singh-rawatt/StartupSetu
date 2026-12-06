@@ -67,15 +67,18 @@ function AppShell() {
     return <WelcomePage onSessionCreated={handleSessionCreated} />;
   }
 
-  const actor = { ...session.actor, ...(meData?.actor || {}) };
+  const sameSessionActor = meData?.actor?.role === session.actor.role
+    && meData?.actor?.personaId === session.actor.personaId;
+  const currentMeData = sameSessionActor ? meData : null;
+  const actor = { ...session.actor, ...(currentMeData?.actor || {}) };
   const menu = ROLE_MENUS[actor.role] || [];
   const safeTab = menu.some((m) => m.id === activeTab) ? activeTab : menu[0]?.id || '';
 
   function renderContent() {
-    if (loading && !meData) {
+    if (loading && !currentMeData) {
       return <div className="text-sm text-slate-500 py-8">Loading workspace...</div>;
     }
-    if (error && !meData) {
+    if (error && !currentMeData) {
       return <EmptyState title="Workspace could not be loaded" description={error.message} />;
     }
     if (actor.role === 'officer') {
@@ -122,7 +125,7 @@ function AppShell() {
 
     return (
       <RoleDashboardView
-        meData={meData || { actor }}
+        meData={currentMeData || { actor }}
         activeTab={safeTab}
         onNavigate={setActiveTab}
       />
@@ -147,7 +150,7 @@ function AppShell() {
         <main className="flex-1 p-6 overflow-y-auto">
           <div className="max-w-6xl mx-auto">
             {['dashboard', 'evaluation-queue', 'assigned-pilots'].includes(safeTab) ? (
-              <div className="mb-5"><NextActionCard nextAction={meData?.nextAction} onNavigate={setActiveTab} /></div>
+              <div className="mb-5"><NextActionCard nextAction={currentMeData?.nextAction} onNavigate={setActiveTab} /></div>
             ) : null}
             <Suspense fallback={<div className="text-sm text-slate-500 py-8">Loading pilot workspace...</div>}>
               {renderContent()}

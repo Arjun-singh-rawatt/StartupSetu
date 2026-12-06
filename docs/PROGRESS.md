@@ -1,7 +1,7 @@
 # StartupSetu Progress Tracker
 
 ## NEXT
-Phase 5 release acceptance - CodeRabbit reviewed committed range `8e6e98e..9c00475`; its major gate passed with one minor fixture-cleanup finding, now fixed. Full suite/build and `git diff --check` pass. The spec's requirement that a new user complete the loop unaided in under five minutes using only the Guided Demo panel remains unverified; validate/improve this before creating `v1-demo`.
+Phase 5 release acceptance - CodeRabbit reviewed committed range `8e6e98e..9c00475`; its major gate passed with one minor fixture-cleanup finding, now fixed. Homepage polish is complete. The spec's requirement that a new user complete the loop unaided in under five minutes using only the Guided Demo panel remains unverified; validate/improve this before creating `v1-demo`.
 
 ## DONE
 - [setup] Initialized `docs/PROGRESS.md`, `.agents/rules/startupsetu.md`, Conductor context + Phases 1–5 tracks, and branch `build/startupsetu-v1`.
@@ -37,6 +37,7 @@ Phase 5 release acceptance - CodeRabbit reviewed committed range `8e6e98e..9c004
 - [phase-5/verification] Full `npm.cmd test` passes: 11 unit tests, 40 API tests, production Vite build, and 1 Chromium Playwright golden-path test. `git diff --check` passes. Final CodeRabbit review was subsequently completed; release remains pending the timed unaided-demo acceptance check.
 - [phase-5/review-round-1] Authenticated CodeRabbit CLI reviewed only committed Phase 5 range `8e6e98e..9c00475` (17 changed files). Major gate passed; one valid minor finding about cleanup if E2E server readiness fails was fixed with nested `try/finally`. CLI emitted review completion but its local review-card persistence returned EPERM.
 - [phase-5/final-verification] After the review fix, `npm.cmd test` passes (11 unit + 40 API + 1 Playwright E2E), the production build succeeds, `test:e2e` passes independently, and `git diff --check` passes. E2E also confirms zero browser console errors and no 1366px horizontal overflow at all 21 handoffs. `alert()` search has no matches.
+- [ux/homepage-redesign] Recreated the Welcome screen to match the supplied GovTech reference: navy workflow header, custom Parliament line art, centered role heading, and four responsive color-coded persona cards. Persona options are API-driven; API-load/session errors are visible. All four session entries return 200, the Guided Demo opens, 1440/768/375 layouts have no horizontal overflow, and the role-switch browser pass reports zero console errors. Fixed stale `/api/demo/me` data overriding the active role during fast role switches without changing server permissions. Production build and full suite pass.
 
 ## DECISIONS
 - **GSD workflow:** Execute each phase in clean-context waves (`gsd-execute-phase` / `gsd-plan-phase` per task or small task group) and verify each phase against its Section 9 Accept criteria (`gsd-verify-work`).
