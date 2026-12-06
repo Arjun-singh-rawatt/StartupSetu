@@ -5,6 +5,11 @@ import { test } from './fixtures.js';
 import { tamperDemoAuditEntry } from '../../scripts/demo-tamper.js';
 
 async function saveHandoff(page, testInfo, name) {
+  const hasHorizontalOverflow = await page.evaluate(() => (
+    document.documentElement.scrollWidth > window.innerWidth + 1
+    || document.body.scrollWidth > window.innerWidth + 1
+  ));
+  expect(hasHorizontalOverflow, `Horizontal overflow at ${name}`).toBe(false);
   const screenshotPath = path.resolve('test-results', 'phase5-handoffs', `${name}.png`);
   await fs.mkdir(path.dirname(screenshotPath), { recursive: true });
   await page.screenshot({ path: screenshotPath, fullPage: true });
@@ -126,6 +131,7 @@ test('golden path hands off a multi-role pilot and survives a server restart', a
     await startup.getByTestId(`challenge-card-${challengeId}`).getByTestId(`apply-btn-${challengeId}`).click();
     await startup.getByTestId('proposal-title-input').fill('Beta LoRaWAN Flood Nodes');
     await startup.getByTestId('proposal-solution-input').fill('Low-cost LoRaWAN ward nodes with operational telemetry exports and service support.');
+    await startup.getByTestId('proposal-budget-input').fill('4000000');
     await startup.getByTestId('submit-proposal-btn').click();
     const applications = startup.getByTestId(`my-app-${challengeId}`);
     await expect(applications).toContainText('exempt');
@@ -240,7 +246,7 @@ test('golden path hands off a multi-role pilot and survives a server restart', a
     await startup.reload();
     await startup.getByTestId('nav-my-pilot').click();
     const secondMilestone = pilot.milestones[1];
-    await submitMilestone(startup, secondMilestone, 'ward-handover.txt', 'Handover telemetry, uptime 97 percent.', 97);
+    await submitMilestone(startup, secondMilestone, 'ward-handover.txt', 'Handover telemetry, uptime 100 percent.', 100);
     await saveHandoff(startup, testInfo, '13-beta-submitted-second-milestone');
     await validator.reload();
     await validateMilestone(validator, secondMilestone.id);
