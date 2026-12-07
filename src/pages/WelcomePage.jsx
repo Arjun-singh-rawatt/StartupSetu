@@ -68,7 +68,7 @@ const ROLE_STYLES = {
 
 function StartupSetuMark() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 52 52" className="h-12 w-12 shrink-0 drop-shadow-[0_4px_12px_rgba(59,130,246,0.3)]">
+    <svg aria-hidden="true" viewBox="0 0 52 52" className="h-10 w-10 shrink-0 drop-shadow-[0_4px_12px_rgba(59,130,246,0.3)]">
       <path d="M4 43 20 8l7 15 7-11 14 31H4Z" fill="url(#startupsetu-mark-fill)" />
       <path d="m14 43 13-20 7 10 5-7 9 17H14Z" fill="#08172f" opacity=".86" />
       <path d="m7 43 13-29 5 11-10 18H7Z" fill="#8fc4ff" />
@@ -89,7 +89,7 @@ function ParliamentIllustration() {
       aria-hidden="true"
       viewBox="0 0 420 220"
       fill="none"
-      className="pointer-events-none absolute -right-5 -top-5 hidden h-[220px] w-[420px] opacity-60 xl:block"
+      className="pointer-events-none absolute -right-5 -top-7 hidden h-[157px] w-[300px] opacity-60 xl:block"
     >
       <defs>
         <linearGradient id="parliament-line" x1="54" y1="28" x2="370" y2="190" gradientUnits="userSpaceOnUse">
@@ -119,15 +119,15 @@ function ParliamentIllustration() {
 
 function PersonaSelect({ id, testId, label, value, onChange, options, placeholder, disabled, renderOption }) {
   return (
-    <div className="space-y-2">
-      <label className="block text-sm font-semibold text-slate-900" htmlFor={id}>{label}</label>
+    <div className="space-y-1.5">
+      <label className="block text-xs font-semibold text-slate-900" htmlFor={id}>{label}</label>
       <select
         id={id}
         data-testid={testId}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
-        className="min-h-11 w-full cursor-pointer rounded-xl border border-slate-300 bg-white/90 px-3.5 text-sm font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,.05)] outline-none transition focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+        className="min-h-9 w-full cursor-pointer rounded-lg border border-slate-300 bg-white/90 px-3 text-xs font-medium text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,.05)] outline-none transition focus-visible:border-blue-500 focus-visible:ring-4 focus-visible:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
       >
         <option value="">{placeholder}</option>
         {options.map((option) => (
@@ -157,18 +157,18 @@ function RoleCard({
   return (
     <article
       data-testid={testId}
-      className={`group relative flex min-h-[270px] flex-col overflow-hidden rounded-[22px] border bg-gradient-to-br ${style.tint} p-5 shadow-[0_8px_24px_rgba(15,23,42,.055)] transition-[transform,box-shadow,border-color] duration-200 before:absolute before:inset-y-0 before:left-0 before:w-1.5 ${style.rail} ${style.border} hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(15,23,42,.11)] motion-reduce:transform-none motion-reduce:transition-none sm:p-6`}
+      className={`group relative flex min-h-[180px] flex-col overflow-hidden rounded-[18px] border bg-gradient-to-br ${style.tint} p-2.5 shadow-[0_6px_18px_rgba(15,23,42,.05)] transition-[transform,box-shadow,border-color] duration-200 before:absolute before:inset-y-0 before:left-0 before:w-1.5 ${style.rail} ${style.border} hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(15,23,42,.1)] motion-reduce:transform-none motion-reduce:transition-none sm:p-2.5`}
     >
-      {Watermark ? <Watermark aria-hidden="true" className={`pointer-events-none absolute -right-2 top-4 h-20 w-20 opacity-[0.11] transition-opacity duration-200 group-hover:opacity-[0.16] ${style.watermark}`} strokeWidth={1.7} /> : null}
+      {Watermark ? <Watermark aria-hidden="true" className={`pointer-events-none absolute -right-1 top-3 h-14 w-14 opacity-[0.1] transition-opacity duration-200 group-hover:opacity-[0.14] ${style.watermark}`} strokeWidth={1.7} /> : null}
       <div className="relative z-10 flex flex-1 flex-col">
-        <div className="mb-5 flex min-h-[72px] items-start justify-between gap-3">
-          <div className="flex min-w-0 items-start gap-4">
-            <div className={`flex h-[66px] w-[66px] shrink-0 items-center justify-center rounded-[18px] ${style.iconBox}`}>
-              <Icon aria-hidden="true" className="h-9 w-9" strokeWidth={2.2} />
+        <div className="mb-1 flex min-h-10 items-start justify-between gap-2">
+          <div className="flex min-w-0 items-start gap-2">
+            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] ${style.iconBox}`}>
+              <Icon aria-hidden="true" className="h-[22px] w-[22px]" strokeWidth={2.2} />
             </div>
             <div className="min-w-0 pt-0.5">
-              <h2 className="text-[21px] font-bold leading-tight tracking-[-0.035em] text-slate-950 sm:text-[23px]">{title}</h2>
-              <p className="mt-1.5 max-w-[480px] text-[14px] leading-[1.45] text-slate-700 sm:text-[15px]">{description}</p>
+              <h2 className="text-[17px] font-bold leading-tight tracking-[-0.03em] text-slate-950">{title}</h2>
+              <p className="mt-0.5 text-[12px] leading-[1.25] text-slate-700">{description}</p>
             </div>
           </div>
           {headerAction ? <div className="relative z-10 shrink-0">{headerAction}</div> : null}
@@ -180,11 +180,11 @@ function RoleCard({
           disabled={disabled || submitting}
           onClick={onEnter}
           data-testid={buttonTestId}
-          className={`mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-xl px-4 text-sm font-semibold text-white shadow-[0_4px_10px_rgba(15,23,42,.12)] outline-none transition-[background-color,box-shadow,transform] duration-150 hover:-translate-y-px hover:shadow-md focus-visible:ring-4 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none ${style.button}`}
+          className={`mt-1 inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-lg px-3 text-xs font-semibold text-white shadow-[0_3px_8px_rgba(15,23,42,.11)] outline-none transition-[background-color,box-shadow,transform] duration-150 hover:-translate-y-px hover:shadow-md focus-visible:ring-4 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none ${style.button}`}
         >
-          {submitting ? <LoaderCircle aria-hidden="true" className="h-5 w-5 animate-spin motion-reduce:animate-none" /> : <Icon aria-hidden="true" className="h-5 w-5" />}
+          {submitting ? <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Icon aria-hidden="true" className="h-4 w-4" />}
           <span>{submitting ? 'Connecting…' : buttonLabel}</span>
-          {!submitting && <ArrowRight aria-hidden="true" className="ml-1 h-5 w-5" />}
+          {!submitting && <ArrowRight aria-hidden="true" className="ml-1 h-4 w-4" />}
         </button>
       </div>
     </article>
@@ -257,15 +257,15 @@ export function WelcomePage({ onSessionCreated }) {
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-24 bg-[linear-gradient(175deg,transparent_0_36%,rgba(17,40,79,.48)_37%_67%,transparent_68%),linear-gradient(165deg,transparent_0_45%,rgba(27,58,108,.36)_46%_75%,transparent_76%)]" />
         <ParliamentIllustration />
 
-        <div className="relative mx-auto max-w-[1450px] px-5 pb-4 pt-5 sm:px-8 lg:px-10">
-          <div className="relative z-10 flex min-h-[88px] items-start justify-between gap-5">
-            <div className="flex min-w-0 items-start gap-4">
+        <div data-testid="welcome-header-content" className="relative mx-auto max-w-[1000px] px-4 pb-1 pt-1 sm:px-6">
+          <div className="relative z-10 flex min-h-[48px] items-start justify-between gap-4">
+            <div className="flex min-w-0 items-start gap-3">
               <StartupSetuMark />
               <div className="min-w-0">
-                <h1 className="text-[35px] font-extrabold leading-none tracking-[-0.045em] text-white sm:text-[42px]">
+                <h1 className="text-[29px] font-extrabold leading-none tracking-[-0.045em] text-white sm:text-[30px]">
                   Startup<span className="text-[#65a8ff]">Setu</span>
                 </h1>
-                <p className="mt-2 max-w-[760px] text-[15px] leading-[1.45] text-blue-100/90 sm:text-[17px]">
+                <p className="mt-1 max-w-[900px] text-[12px] leading-[1.35] text-blue-100/90 sm:text-[13px]">
                   End-to-end GovTech platform for government procurement with DPIIT-aware eligibility,
                   <span className="hidden sm:inline"> evidence-verified pilots, and cross-department scale.</span>
                   <span className="sm:hidden"> evidence-verified pilots, and cross-department scale.</span>
@@ -274,14 +274,14 @@ export function WelcomePage({ onSessionCreated }) {
             </div>
           </div>
 
-          <nav className="relative z-10 mt-4 flex flex-wrap gap-2" aria-label="Eight-step procurement workflow">
+          <nav data-testid="welcome-workflow" className="relative z-10 mt-1 flex flex-wrap gap-1" aria-label="Eight-step procurement workflow">
             {FLOW_STEPS.map(({ label, Icon }, index) => (
               <div
                 key={label}
                 aria-current={index === 0 ? 'step' : undefined}
-                className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 py-2 text-[12px] font-semibold shadow-[0_3px_12px_rgba(0,0,0,.12)] transition-colors sm:px-4 sm:text-[13px] ${index === 0 ? 'border-blue-400/70 bg-blue-600/90 text-white' : 'border-white/15 bg-white/[0.045] text-blue-50 hover:bg-white/[0.09]'}`}
+                className={`inline-flex min-h-7 items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold shadow-[0_2px_8px_rgba(0,0,0,.12)] transition-colors sm:px-2.5 ${index === 0 ? 'border-blue-400/70 bg-blue-600/90 text-white' : 'border-white/15 bg-white/[0.045] text-blue-50 hover:bg-white/[0.09]'}`}
               >
-                <Icon aria-hidden="true" className="h-[17px] w-[17px] shrink-0" strokeWidth={2.1} />
+                <Icon aria-hidden="true" className="h-3 w-3 shrink-0" strokeWidth={2.1} />
                 <span>{index + 1}. {label}</span>
               </div>
             ))}
@@ -289,19 +289,19 @@ export function WelcomePage({ onSessionCreated }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1450px] px-5 pb-10 pt-4 sm:px-8 sm:pt-5 lg:px-10">
-        <section aria-labelledby="role-selection-title" className="mx-auto mb-5 max-w-3xl text-center sm:mb-6">
-          <h2 id="role-selection-title" className="text-[27px] font-extrabold leading-tight tracking-[-0.04em] text-[#0c1731] sm:text-[34px]">
+      <main className="mx-auto max-w-[1000px] px-4 pb-2 pt-2 sm:px-6 sm:pt-2.5">
+        <section aria-labelledby="role-selection-title" className="mx-auto mb-2 max-w-2xl text-center">
+          <h2 id="role-selection-title" className="text-[24px] font-extrabold leading-tight tracking-[-0.04em] text-[#0c1731] sm:text-[27px]">
             Select a Role to Enter Demo
           </h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-[#34496e] sm:text-[18px]">
+          <p className="mt-1 text-[14px] leading-[1.4] text-[#34496e] sm:text-[15px]">
             Explore the complete StartupSetu workflow through role-based demo personas.
           </p>
-          <div aria-hidden="true" className="mx-auto mt-3 h-[5px] w-[92px] rounded-full bg-blue-600 shadow-[0_2px_8px_rgba(37,99,235,.28)]" />
+          <div aria-hidden="true" className="mx-auto mt-1.5 h-1 w-[72px] rounded-full bg-blue-600 shadow-[0_2px_8px_rgba(37,99,235,.28)]" />
         </section>
 
         {error && (
-          <div role="alert" className="mx-auto mb-5 flex max-w-5xl flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900 sm:flex-row sm:items-center sm:justify-between">
+          <div role="alert" className="mx-auto mb-4 flex max-w-[940px] flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-semibold">Demo personas could not be loaded.</p>
               <p className="mt-0.5 text-rose-800">{error.message || 'Check that the StartupSetu API is running, then retry.'}</p>
@@ -317,15 +317,15 @@ export function WelcomePage({ onSessionCreated }) {
         )}
 
         {loading && !personas && (
-          <p role="status" className="mx-auto mb-4 max-w-5xl text-sm font-medium text-slate-600">Loading role personas from StartupSetu…</p>
+          <p role="status" className="mx-auto mb-3 max-w-[940px] text-sm font-medium text-slate-600">Loading role personas from StartupSetu…</p>
         )}
         {!loading && personas && !hasPersonaData && (
-          <div role="alert" className="mx-auto mb-5 max-w-5xl rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <div role="alert" className="mx-auto mb-4 max-w-[940px] rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
             One or more role persona lists are empty. Check the demo seed and API response before entering a role.
           </div>
         )}
 
-        <section aria-label="Choose a demo persona" className="mx-auto grid max-w-[1410px] grid-cols-1 items-stretch gap-5 lg:grid-cols-2 lg:gap-7">
+        <section data-testid="welcome-role-grid" aria-label="Choose a demo persona" className="mx-auto grid max-w-[900px] grid-cols-1 items-stretch gap-2.5 lg:grid-cols-2">
           <RoleCard
             role="officer"
             testId="role-card-officer"
@@ -481,7 +481,7 @@ export function WelcomePage({ onSessionCreated }) {
           />
         </section>
 
-        <div className="mx-auto mt-5 flex max-w-[1410px] flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center text-xs leading-relaxed text-slate-500">
+        <div className="mx-auto mt-1 flex max-w-[1000px] flex-wrap items-center justify-center gap-x-1 gap-y-1 text-center text-[11px] leading-relaxed text-slate-500">
           <p className="inline-flex items-center gap-1.5">
             <LockKeyhole aria-hidden="true" className="h-3.5 w-3.5" />
             Prototype demo access — production would use DigiLocker/GeM SSO.
@@ -493,7 +493,7 @@ export function WelcomePage({ onSessionCreated }) {
               onClick={handleResetDemo}
               disabled={resetting}
               data-testid="reset-demo-btn"
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 font-semibold text-slate-600 outline-none transition hover:bg-slate-200/70 hover:text-slate-900 focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex min-h-7 items-center gap-1.5 rounded-lg px-2.5 font-semibold text-slate-600 outline-none transition hover:bg-slate-200/70 hover:text-slate-900 focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-wait disabled:opacity-60"
             >
               {resetting ? <LoaderCircle aria-hidden="true" className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />}
               {resetting ? 'Resetting…' : 'Reset demo data'}
