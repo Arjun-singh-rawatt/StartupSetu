@@ -36,6 +36,7 @@ export const test = base.extend({
           STORE_PATH: env.storePath,
           UPLOADS_DIR: env.uploadsDir,
           SESSION_SECRET: 'phase5-e2e-session-secret',
+          ADMIN_DEMO_CODE: 'phase5-e2e-admin-code',
         },
         stdio: ['ignore', 'pipe', 'pipe'],
       });

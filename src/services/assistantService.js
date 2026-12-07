@@ -3,6 +3,7 @@ const ROLE_LABELS = {
   startup: 'Startup',
   evaluator: 'Technical Evaluator',
   validator: 'Independent Validator',
+  admin: 'Administrator',
 };
 
 const ROLE_WORKFLOWS = {

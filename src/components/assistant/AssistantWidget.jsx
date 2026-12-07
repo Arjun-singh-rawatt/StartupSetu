@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Bot, CheckCircle2, Minus, RotateCcw, Send, UserRound, X } from 'lucide-react';
 import { getSuggestedQuestions } from '../../services/assistantService.js';
 import { useAssistant } from '../../contexts/AssistantContext.jsx';
+import { getRoleTheme } from '../../config/roleTheme.js';
 
 function formatTime(value) {
   const date = new Date(value);
@@ -95,10 +96,11 @@ export function AssistantWidget() {
   const [draft, setDraft] = useState('');
   const messageEndRef = useRef(null);
   const questions = getSuggestedQuestions(appContext);
+  const theme = getRoleTheme(appContext.role);
 
   useEffect(() => {
     messageEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-  }, [messages, isResponding, open]);
+  }, [messages, isResponding]);
 
   async function submitQuestion(question = draft) {
     const value = question.trim();
@@ -114,13 +116,13 @@ export function AssistantWidget() {
 
   return (
     <>
-      {open && (
-        <section
+      <section
           data-testid="assistant-panel"
           aria-label="StartupSetu Assistant"
-          className="fixed bottom-5 right-5 z-[80] flex h-[min(65vh,720px)] min-h-[420px] max-h-[calc(100dvh-2.5rem)] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-[22px] border border-slate-200 bg-white shadow-[0_18px_55px_rgba(15,23,42,.24)] max-[639px]:bottom-[5.5rem] max-[639px]:h-[min(58vh,620px)] max-[639px]:min-h-0"
+          aria-hidden={!open}
+          className={`${open ? '' : 'invisible'} fixed bottom-5 right-5 z-[80] flex h-[min(80vh,760px)] min-h-[420px] max-h-[calc(100dvh-2.5rem)] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-[22px] border border-slate-200 bg-white shadow-[0_18px_55px_rgba(15,23,42,.24)] max-[639px]:bottom-[5.5rem] max-[639px]:h-[min(58vh,620px)] max-[639px]:min-h-0`}
         >
-          <header className="flex min-h-[72px] shrink-0 items-center justify-between gap-2 bg-[#09214a] px-3.5 py-3 text-white">
+          <header className={`flex min-h-[72px] shrink-0 items-center justify-between gap-2 ${theme.assistant} px-3.5 py-3 text-white`}>
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white shadow-inner">
                 <Bot aria-hidden="true" className="h-7 w-7" />
@@ -186,8 +188,7 @@ export function AssistantWidget() {
             </button>
           </form>
           <p className="shrink-0 bg-white pb-2 text-center text-[10px] text-slate-400">Verified in-app guidance · not live AI</p>
-        </section>
-      )}
+      </section>
 
       <button
         type="button"

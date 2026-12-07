@@ -13,6 +13,7 @@ import { createProposalsRouter } from './routes/proposals.js';
 import { createPilotsRouter } from './routes/pilots.js';
 import { createEvidenceRouter } from './routes/evidence.js';
 import { createCatalogRouter } from './routes/catalog.js';
+import { createAdminRouter } from './routes/admin.js';
 
 export function createApp() {
   const app = express();
@@ -24,6 +25,7 @@ export function createApp() {
   });
 
   app.use('/api/demo', createDemoRouter());
+  app.use('/api/admin', demoAuth, createAdminRouter());
   app.use('/api/audit', demoAuth, createAuditRouter());
   app.use('/api/challenges', demoAuth, createChallengesRouter());
   app.use('/api/startups', demoAuth, createStartupsRouter());

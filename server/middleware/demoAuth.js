@@ -1,8 +1,10 @@
 import crypto from 'node:crypto';
 import { getConfig } from '../config.js';
+import { getStore } from '../store/store.js';
 import { AppError } from './errors.js';
 
-export const VALID_ROLES = ['officer', 'startup', 'evaluator', 'validator'];
+export const PORTAL_ROLES = ['officer', 'startup', 'evaluator', 'validator'];
+export const VALID_ROLES = [...PORTAL_ROLES, 'admin'];
 
 export function signDemoToken({ role, personaId }) {
   const { sessionSecret } = getConfig();
@@ -46,7 +48,7 @@ export function verifyDemoToken(token) {
   }
 }
 
-export function demoAuth(req, _res, next) {
+export async function demoAuth(req, _res, next) {
   const authHeader = req.headers.authorization || '';
   const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
   const token = bearer || req.headers['x-demo-token'] || '';
@@ -54,6 +56,16 @@ export function demoAuth(req, _res, next) {
   if (!actor) {
     return next(new AppError(401, 'UNAUTHORIZED', 'Valid demo session token required'));
   }
-  req.actor = actor;
-  return next();
+  try {
+    if (actor.role !== 'admin') {
+      const store = await getStore();
+      if (store.adminUserState?.[`${actor.role}:${actor.personaId}`]?.active === false) {
+        return next(new AppError(403, 'ACCOUNT_INACTIVE', 'This simulated demo account is inactive. Ask an administrator to reactivate it.'));
+      }
+    }
+    req.actor = actor;
+    return next();
+  } catch (err) {
+    return next(err);
+  }
 }

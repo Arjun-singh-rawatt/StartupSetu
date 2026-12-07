@@ -36,6 +36,8 @@ async function enterEvaluator(page) {
   if (await page.getByTestId('switch-role-btn').count()) await page.getByTestId('switch-role-btn').click();
   await page.getByTestId('role-card-evaluator').waitFor();
   await page.getByTestId('enter-evaluator-btn').click();
+  await page.getByTestId('nav-dashboard').waitFor();
+  await page.getByTestId('nav-evaluation-queue').click();
   await page.getByTestId('evaluation-queue-page').waitFor();
 }
 
@@ -44,6 +46,8 @@ async function enterValidator(page) {
   await page.getByTestId('role-card-validator').waitFor();
   await page.getByTestId('enter-validator-btn').click();
   await page.getByTestId('nav-assigned-pilots').waitFor();
+  await page.getByTestId('nav-assigned-pilots').click();
+  await page.getByTestId('validator-assigned-pilots').waitFor();
 }
 
 async function readStore(storePath) {
@@ -221,6 +225,8 @@ test('golden path hands off a multi-role pilot and survives a server restart', a
     await saveHandoff(startup, testInfo, '10-beta-resubmitted-corrected-evidence');
 
     await validator.reload();
+    await validator.getByTestId('nav-assigned-pilots').click();
+    await validator.getByTestId('validator-assigned-pilots').waitFor();
     await validator.getByTestId(`review-milestone-${firstMilestone.id}`).click();
     const cleanEvidence = (await readStore(e2eServer.storePath)).evidences.filter((item) => item.milestoneId === firstMilestone.id).at(-1);
     await validator.getByTestId(`verify-evidence-${cleanEvidence.id}`).click();
@@ -249,6 +255,8 @@ test('golden path hands off a multi-role pilot and survives a server restart', a
     await submitMilestone(startup, secondMilestone, 'ward-handover.txt', 'Handover telemetry, uptime 100 percent.', 100);
     await saveHandoff(startup, testInfo, '13-beta-submitted-second-milestone');
     await validator.reload();
+    await validator.getByTestId('nav-assigned-pilots').click();
+    await validator.getByTestId('validator-assigned-pilots').waitFor();
     await validateMilestone(validator, secondMilestone.id);
     await saveHandoff(validator, testInfo, '14-validator-validated-second-milestone');
     await officer.reload();

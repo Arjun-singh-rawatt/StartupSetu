@@ -23,6 +23,7 @@ const OfficerPilotsPage = lazy(() => import('./pages/OfficerPilotsPage.jsx').the
 const ValidatorPilotsPage = lazy(() => import('./pages/ValidatorPilotsPage.jsx').then((module) => ({ default: module.ValidatorPilotsPage })));
 const ScaleCatalogPage = lazy(() => import('./pages/ScaleCatalogPage.jsx').then((module) => ({ default: module.ScaleCatalogPage })));
 const AuditPage = lazy(() => import('./pages/AuditPage.jsx').then((module) => ({ default: module.AuditPage })));
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage.jsx').then((module) => ({ default: module.AdminDashboardPage })));
 
 function AppShell() {
   const [session, setSession] = useState(() => getDemoSession());
@@ -88,6 +89,9 @@ function AppShell() {
     if (error && !currentMeData) {
       return <EmptyState title="Workspace could not be loaded" description={error.message} />;
     }
+    if (actor.role === 'admin') {
+      return <AdminDashboardPage activeTab={safeTab} />;
+    }
     if (actor.role === 'officer') {
       if (safeTab === 'create-challenge') {
         return <CreateChallengePage onCreated={() => { refetchMe(); setActiveTab('applicants'); }} />;
@@ -135,6 +139,7 @@ function AppShell() {
         meData={currentMeData || { actor }}
         activeTab={safeTab}
         onNavigate={setActiveTab}
+        nextAction={currentMeData?.nextAction}
       />
     );
   }
@@ -147,8 +152,8 @@ function AppShell() {
           <Sidebar role={actor.role} activeTab={safeTab} onSelectTab={setActiveTab} />
           <main className="flex-1 p-6 overflow-y-auto">
             <div className="max-w-6xl mx-auto">
-              {['dashboard', 'evaluation-queue', 'assigned-pilots'].includes(safeTab) ? (
-                <div className="mb-5"><NextActionCard nextAction={currentMeData?.nextAction} onNavigate={setActiveTab} /></div>
+              {safeTab !== 'dashboard' && ['evaluation-queue', 'assigned-pilots'].includes(safeTab) ? (
+                <div className="mb-5"><NextActionCard nextAction={currentMeData?.nextAction} onNavigate={setActiveTab} role={actor.role} /></div>
               ) : null}
               <Suspense fallback={<div className="text-sm text-slate-500 py-8">Loading pilot workspace...</div>}>
                 {renderContent()}

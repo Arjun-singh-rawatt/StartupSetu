@@ -30,6 +30,7 @@ The server reads process environment variables. `.env.example` is a reference te
 $env:AI_MODE = "mock"
 $env:DEMO_MODE = "true"
 $env:SESSION_SECRET = "local-demo-secret-change-this"
+$env:ADMIN_DEMO_CODE = "set-a-local-admin-demo-code"
 $env:PORT = "5000"
 $env:STORE_PATH = "server/data/store.json"
 $env:UPLOADS_DIR = "server/data/uploads"
@@ -47,6 +48,7 @@ $env:GEMINI_MODEL = "gemini-2.5-flash"
 | `AI_MODE` | `fallback` in server config; `mock` in `.env.example` | AI adapter mode: `live`, `fallback`, or `mock`. |
 | `DEMO_MODE` | `true` | Enables demo-only actions such as `demo:tamper`. |
 | `SESSION_SECRET` | development-only value | HMAC signing secret for demo session tokens; replace it for local environments beyond disposable demos. |
+| `ADMIN_DEMO_CODE` | empty | Enables the separate simulated Admin entry when `DEMO_MODE=true`; keep it out of source control and set it before starting the API. |
 | `PORT` | `5000` | Express API port. |
 | `STORE_PATH` | `server/data/store.json` | Writable JSON store path. |
 | `UPLOADS_DIR` | `server/data/uploads` | Writable evidence upload directory. |
