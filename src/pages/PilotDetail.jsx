@@ -9,7 +9,14 @@ import {
   YAxis,
 } from 'recharts';
 import { StatusBadge } from '../components/StatusBadge.jsx';
-import { apiFileRequest, apiRequest } from '../api/client.js';
+import { apiFileRequest, apiRequest, emitToast } from '../api/client.js';
+
+function formatMeasurementDate(value) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value || '')) {
+    return new Date(`${value}T00:00:00.000Z`).toLocaleDateString(undefined, { timeZone: 'UTC' });
+  }
+  return new Date(value).toLocaleDateString();
+}
 
 function formatCurrency(amount) {
   return new Intl.NumberFormat('en-IN', {
@@ -23,6 +30,10 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
   const [forms, setForms] = useState({});
   const [csvErrors, setCsvErrors] = useState({});
   const [terminationReason, setTerminationReason] = useState('');
+  const [pendingKpi, setPendingKpi] = useState({});
+  const [decisionOutcome, setDecisionOutcome] = useState('');
+  const [decisionJustification, setDecisionJustification] = useState('');
+  const [extensionMilestone, setExtensionMilestone] = useState({ name: '', amount: '', dueWeek: '' });
   const milestones = pilot.milestones || [];
   const chartData = (pilot.kpiSummary || []).map((kpi) => ({
     name: kpi.name,
@@ -31,6 +42,10 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
     unit: kpi.unit,
   }));
   const payments = milestones.map((milestone) => ({ milestone, payment: milestone.payment })).filter((entry) => entry.payment);
+  const recommendedOutcome = pilot.decisionPack?.recommendation?.outcome;
+  const effectiveDecisionOutcome = pilot.status === 'Terminated'
+    ? 'DoNotScale'
+    : decisionOutcome || (['Scale', 'Extend', 'DoNotScale'].includes(recommendedOutcome) ? recommendedOutcome : '');
 
   function formFor(milestone) {
     return forms[milestone.id] || {};
@@ -43,8 +58,8 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
   async function runAction(action) {
     try {
       await action();
-    } catch {
-      // apiRequest reports request failures through the shared toast system.
+    } catch (err) {
+      if (!err?.notified) emitToast('error', err?.message || 'The action could not be completed.');
     }
   }
 
@@ -72,12 +87,17 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
 
   async function recordKpi(milestone) {
     const form = formFor(milestone);
-    await apiRequest(`/api/pilots/${pilot.id}/milestones/${milestone.id}/kpi-readings`, {
-      method: 'POST',
-      body: { kpiId: form.kpiId, value: form.value, measuredAt: form.measuredAt || undefined, note: form.note || '', evidenceId: form.evidenceId || undefined },
-    });
-    updateForm(milestone.id, { value: '', note: '' });
-    onChanged?.();
+    setPendingKpi((current) => ({ ...current, [milestone.id]: true }));
+    try {
+      await apiRequest(`/api/pilots/${pilot.id}/milestones/${milestone.id}/kpi-readings`, {
+        method: 'POST',
+        body: { kpiId: form.kpiId || pilot.challenge?.kpis?.[0]?.id, value: form.value, measuredAt: form.measuredAt || undefined, note: form.note || '', evidenceId: form.evidenceId || undefined },
+      });
+      updateForm(milestone.id, { value: '', note: '' });
+      onChanged?.();
+    } finally {
+      setPendingKpi((current) => ({ ...current, [milestone.id]: false }));
+    }
   }
 
   async function importCsv(milestone) {
@@ -107,6 +127,24 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
   async function terminatePilot() {
     await apiRequest(`/api/pilots/${pilot.id}/terminate`, { method: 'POST', body: { reason: terminationReason } });
     setTerminationReason('');
+    onChanged?.();
+  }
+
+  async function completePilot() {
+    await apiRequest(`/api/pilots/${pilot.id}/complete`, { method: 'POST', body: {} });
+    onChanged?.();
+  }
+
+  async function recordDecision() {
+    const outcome = effectiveDecisionOutcome || 'DoNotScale';
+    const extensionMilestones = outcome === 'Extend'
+      ? [{ ...extensionMilestone, amount: Number(extensionMilestone.amount), dueWeek: Number(extensionMilestone.dueWeek) }]
+      : undefined;
+    await apiRequest(`/api/pilots/${pilot.id}/decision`, {
+      method: 'POST',
+      body: { outcome, justification: decisionJustification, extensionMilestones },
+    });
+    setDecisionJustification('');
     onChanged?.();
   }
 
@@ -196,7 +234,7 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
                   <div className="mt-3 space-y-1 text-xs text-slate-600">
                     {milestone.kpiReadings.map((reading) => {
                       const kpi = pilot.challenge?.kpis?.find((item) => item.id === reading.kpiId);
-                      return <p key={reading.id}>{kpi?.name || reading.kpiId}: {reading.value} {kpi?.unit || ''} · {new Date(reading.measuredAt || reading.recordedAt).toLocaleDateString()}</p>;
+                      return <p key={reading.id}>{kpi?.name || reading.kpiId}: {reading.value} {kpi?.unit || ''} · {formatMeasurementDate(reading.measuredAt || reading.recordedAt)}</p>;
                     })}
                   </div>
                 ) : null}
@@ -261,7 +299,7 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
                           {(milestone.evidence || []).map((evidence) => <option key={evidence.id} value={evidence.id}>{evidence.originalName}</option>)}
                         </select>
                       </label>
-                      <button type="button" onClick={() => runAction(() => recordKpi(milestone))} disabled={!formFor(milestone).value} className="px-3 py-2 rounded-md bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 disabled:opacity-50">Save KPI reading</button>
+                      <button type="button" onClick={() => runAction(() => recordKpi(milestone))} disabled={!formFor(milestone).value || pendingKpi[milestone.id]} className="px-3 py-2 rounded-md bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 disabled:opacity-50">Save KPI reading</button>
                     </div>
                     <label className="block text-xs text-slate-600">Reading note
                       <input type="text" value={formFor(milestone).note || ''} onChange={(event) => updateForm(milestone.id, { note: event.target.value })} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" />
@@ -318,14 +356,74 @@ export function PilotDetail({ pilot, showStartup, canEdit = false, canManage = f
         </section>
       ) : null}
 
+      {canManage && pilot.decisionPack ? (
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4" data-testid="pilot-decision-pack">
+          <div>
+            <h3 className="font-bold text-slate-900">Decision pack</h3>
+            <p className="text-xs text-slate-500 mt-1">Computed from recorded pilot KPIs, milestone validations, evidence checks, and payments.</p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+            <div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">Recommendation</p><p className="font-bold mt-1" data-testid="decision-recommendation">{pilot.decisionPack.recommendation.outcome}</p></div>
+            <div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">Validated milestones</p><p className="font-bold mt-1">{pilot.decisionPack.milestones.validated} / {pilot.decisionPack.milestones.total}</p></div>
+            <div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">Evidence integrity</p><p className="font-bold mt-1">{pilot.decisionPack.evidenceIntegrity.status}</p></div>
+            <div className="rounded-lg bg-slate-50 p-3"><p className="text-xs text-slate-500">Budget released / approved</p><p className="font-bold mt-1">{pilot.decisionPack.budget.approved === null ? 'Insufficient data' : `${formatCurrency(pilot.decisionPack.budget.released)} / ${formatCurrency(pilot.decisionPack.budget.approved)}`}</p></div>
+          </div>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Recommendation reasons</h4>
+              <ul className="list-disc pl-5 mt-2 space-y-1 text-sm text-slate-700">{pilot.decisionPack.recommendation.reasons.map((reason, index) => <li key={`${index}-${reason}`}>{reason}</li>)}</ul>
+            </div>
+            <div>
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">KPI outcomes</h4>
+              {pilot.decisionPack.kpis.length ? <ul className="mt-2 space-y-1 text-sm text-slate-700">{pilot.decisionPack.kpis.map((kpi) => <li key={kpi.id}>{kpi.name}: {kpi.achievementPct === null ? 'Insufficient data' : `${kpi.value} ${kpi.unit || ''} · ${kpi.achievementPct}% of target`}</li>)}</ul> : <p className="text-sm text-slate-500 mt-2">Insufficient data: no challenge KPIs are recorded.</p>}
+            </div>
+          </div>
+          {pilot.decisionPack.risks.length ? <div className="rounded-lg border border-amber-200 bg-amber-50 p-3"><h4 className="text-xs font-semibold text-amber-900">Risks and review notes</h4><ul className="list-disc pl-5 mt-1 space-y-1 text-sm text-amber-900">{pilot.decisionPack.risks.map((risk, index) => <li key={`${index}-${risk}`}>{risk}</li>)}</ul></div> : null}
+          {pilot.decision ? <p className="rounded-lg bg-indigo-50 p-3 text-sm text-indigo-900" data-testid="recorded-pilot-decision">Recorded outcome: <strong>{pilot.decision.outcome}</strong> · {pilot.decision.justification}</p> : null}
+          {canManage && ['Completed', 'Terminated'].includes(pilot.status) && !['Decided'].includes(pilot.status) ? (
+            <div className="border-t border-slate-100 pt-4 space-y-3" data-testid="pilot-decision-form">
+              <h4 className="font-semibold text-slate-900">Officer decision</h4>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <label className="text-xs text-slate-600">Outcome
+                  <select value={effectiveDecisionOutcome} onChange={(event) => setDecisionOutcome(event.target.value)} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" data-testid="decision-outcome">
+                    {pilot.status !== 'Terminated' ? <option value="">Select final outcome</option> : null}
+                    {pilot.status !== 'Terminated' ? <option value="Scale">Scale</option> : null}
+                    {pilot.status !== 'Terminated' ? <option value="Extend">Extend</option> : null}
+                    <option value="DoNotScale">Do not scale</option>
+                  </select>
+                </label>
+              <label className="text-xs text-slate-600">Justification {effectiveDecisionOutcome && effectiveDecisionOutcome !== pilot.decisionPack.recommendation.outcome ? '(required to override recommendation)' : '(required)'}
+                  <textarea rows={2} value={decisionJustification} onChange={(event) => setDecisionJustification(event.target.value)} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" data-testid="decision-justification" />
+                </label>
+              </div>
+              {effectiveDecisionOutcome === 'Extend' ? (
+                <div className="grid sm:grid-cols-3 gap-3 rounded-lg bg-slate-50 p-3" data-testid="extension-milestone-form">
+                  <label className="text-xs text-slate-600">New milestone name<input value={extensionMilestone.name} onChange={(event) => setExtensionMilestone((current) => ({ ...current, name: event.target.value }))} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" /></label>
+                  <label className="text-xs text-slate-600">Additional budget (INR)<input type="number" min="0" value={extensionMilestone.amount} onChange={(event) => setExtensionMilestone((current) => ({ ...current, amount: event.target.value }))} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" /></label>
+                  <label className="text-xs text-slate-600">Due week<input type="number" min="1" step="1" value={extensionMilestone.dueWeek} onChange={(event) => setExtensionMilestone((current) => ({ ...current, dueWeek: event.target.value }))} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" /></label>
+                </div>
+              ) : null}
+              <button type="button" disabled={!effectiveDecisionOutcome || !decisionJustification.trim()} onClick={() => runAction(recordDecision)} data-testid="record-pilot-decision" className="px-4 py-2 rounded-md bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50">Record officer decision</button>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
       {canManage && pilot.status === 'Active' ? (
-        <section className="bg-white border border-red-200 rounded-xl p-5 space-y-3" data-testid="terminate-pilot-form">
-          <h3 className="font-bold text-slate-900">Terminate pilot</h3>
-          <p className="text-xs text-slate-500">Termination records a reason and blocks all further milestone payments.</p>
-          <label className="block text-xs text-slate-600">Reason
-            <textarea rows={2} value={terminationReason} onChange={(event) => setTerminationReason(event.target.value)} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" />
-          </label>
-          <button type="button" disabled={!terminationReason.trim()} onClick={() => runAction(terminatePilot)} data-testid="terminate-pilot" className="px-4 py-2 rounded-md bg-red-600 text-white text-sm font-semibold hover:bg-red-700 disabled:opacity-50">Terminate pilot</button>
+        <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4" data-testid="pilot-officer-actions">
+          <div>
+            <h3 className="font-bold text-slate-900">Officer pilot actions</h3>
+            <p className="text-xs text-slate-500 mt-1">Complete the pilot after every milestone is validated, or terminate it with a reason.</p>
+          </div>
+          <button type="button" disabled={!milestones.length || milestones.some((milestone) => !['Validated', 'PaymentReleased'].includes(milestone.status))} onClick={() => runAction(completePilot)} data-testid="complete-pilot" className="px-4 py-2 rounded-md bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 disabled:opacity-50">Complete pilot</button>
+          <div className="border-t border-slate-100 pt-3 space-y-3" data-testid="terminate-pilot-form">
+            <h4 className="font-semibold text-slate-900">Terminate pilot</h4>
+            <p className="text-xs text-slate-500">Termination records a reason and blocks all further milestone payments.</p>
+            <label className="block text-xs text-slate-600">Reason
+              <textarea rows={2} value={terminationReason} onChange={(event) => setTerminationReason(event.target.value)} className="block w-full mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm" />
+            </label>
+            <button type="button" disabled={!terminationReason.trim()} onClick={() => runAction(terminatePilot)} data-testid="terminate-pilot" className="px-4 py-2 rounded-md bg-red-600 text-white text-sm font-semibold hover:bg-red-700 disabled:opacity-50">Terminate pilot</button>
+          </div>
         </section>
       ) : null}
 

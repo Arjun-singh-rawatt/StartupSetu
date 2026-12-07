@@ -9,6 +9,7 @@ export function getConfig() {
     seedPath: path.resolve(cwd, 'server/data/.seed.json'),
     seedUploadsDir: path.resolve(cwd, 'server/data/seed-uploads'),
     sessionSecret: process.env.SESSION_SECRET || 'dev-startupsetu-secret-change-me',
+    adminDemoCode: process.env.ADMIN_DEMO_CODE || '',
     aiMode: process.env.AI_MODE || 'mock',
     geminiApiKey: process.env.GEMINI_API_KEY || '',
     geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',

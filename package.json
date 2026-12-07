@@ -10,9 +10,11 @@
     "server": "node server/index.js",
     "start": "node server/index.js",
     "seed:reset": "node scripts/seed-reset.js",
+    "demo:tamper": "node scripts/demo-tamper.js",
     "test:unit": "cross-env NODE_ENV=test vitest run tests/unit",
     "test:api": "cross-env NODE_ENV=test vitest run tests/api",
-    "test": "cross-env NODE_ENV=test vitest run"
+    "test:e2e": "cross-env PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright test --config playwright.config.js",
+    "test": "node scripts/test-all.js"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
@@ -26,6 +28,7 @@
     "recharts": "^2.12.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.0",

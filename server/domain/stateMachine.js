@@ -21,7 +21,7 @@ const PROPOSAL_TRANSITIONS = {
 
 const PILOT_TRANSITIONS = {
   Active: ['Completed', 'Terminated'],
-  Completed: ['Decided'],
+  Completed: ['Active', 'Decided'],
   Terminated: ['Decided'],
   Decided: [],
 };

@@ -35,7 +35,7 @@ export function OfficerPilotsPage() {
           </button>
         ))}
       </nav>
-      {selected ? <PilotDetail pilot={selected} showStartup canManage onChanged={refetch} /> : null}
+      {selected ? <PilotDetail key={selected.id} pilot={selected} showStartup canManage onChanged={refetch} /> : null}
     </div>
   );
 }

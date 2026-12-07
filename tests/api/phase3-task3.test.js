@@ -34,8 +34,9 @@ describe('Phase 3 Task 3 — validator milestone review', () => {
     expect(assigned.body.pilots.map((pilot) => pilot.id)).toContain('pl-active-1');
 
     const outcomeUrl = '/api/pilots/pl-active-1/milestones/ms-1/validation';
+    const submissionRevision = assigned.body.pilots.find((pilot) => pilot.id === 'pl-active-1').milestones.find((item) => item.id === 'ms-1').activeSubmission.submittedAt;
     const checks = { evidenceRelevant: true, datesConsistent: true, readingsPlausible: true, noIntegrityMismatch: true };
-    const mismatch = await request(app).post(outcomeUrl).set('Authorization', `Bearer ${validatorToken}`).send({ outcome: 'Validate', checklist: checks });
+    const mismatch = await request(app).post(outcomeUrl).set('Authorization', `Bearer ${validatorToken}`).send({ outcome: 'Validate', checklist: checks, submissionRevision });
     expect(mismatch.status).toBe(409);
     expect(mismatch.body.code).toBe('EVIDENCE_HASH_MISMATCH');
 
@@ -54,7 +55,7 @@ describe('Phase 3 Task 3 — validator milestone review', () => {
     await fs.writeFile(env.storePath, JSON.stringify(store, null, 2), 'utf8');
     clearStoreCache();
 
-    const unreviewed = await request(app).post(outcomeUrl).set('Authorization', `Bearer ${validatorToken}`).send({ outcome: 'Validate', checklist: checks });
+    const unreviewed = await request(app).post(outcomeUrl).set('Authorization', `Bearer ${validatorToken}`).send({ outcome: 'Validate', checklist: checks, submissionRevision });
     expect(unreviewed.status).toBe(409);
     expect(unreviewed.body.code).toBe('KPI_UNREVIEWED');
 
@@ -63,7 +64,7 @@ describe('Phase 3 Task 3 — validator milestone review', () => {
       .set('Authorization', `Bearer ${validatorToken}`)
       .send({ reviews: [{ readingId: readings[0].id, outcome: 'Supported', note: 'Value matches the telemetry extract.' }] });
     expect(oneReview.status).toBe(200);
-    const stillUnreviewed = await request(app).post(outcomeUrl).set('Authorization', `Bearer ${validatorToken}`).send({ outcome: 'Validate', checklist: checks });
+    const stillUnreviewed = await request(app).post(outcomeUrl).set('Authorization', `Bearer ${validatorToken}`).send({ outcome: 'Validate', checklist: checks, submissionRevision });
     expect(stillUnreviewed.status).toBe(409);
     expect(stillUnreviewed.body.code).toBe('KPI_UNREVIEWED');
 
@@ -76,11 +77,11 @@ describe('Phase 3 Task 3 — validator milestone review', () => {
     const incomplete = await request(app)
       .post(outcomeUrl)
       .set('Authorization', `Bearer ${validatorToken}`)
-      .send({ outcome: 'Validate', checklist: { ...checks, datesConsistent: false } });
+      .send({ outcome: 'Validate', checklist: { ...checks, datesConsistent: false }, submissionRevision });
     expect(incomplete.status).toBe(409);
     expect(incomplete.body.code).toBe('CHECKLIST_INCOMPLETE');
 
-    const validated = await request(app).post(outcomeUrl).set('Authorization', `Bearer ${validatorToken}`).send({ outcome: 'Validate', checklist: checks });
+    const validated = await request(app).post(outcomeUrl).set('Authorization', `Bearer ${validatorToken}`).send({ outcome: 'Validate', checklist: checks, submissionRevision });
     expect(validated.status).toBe(200);
     expect(validated.body.milestone.status).toBe('Validated');
     expect(validated.body.milestone.validation.evidenceChecks.every((item) => item.matches)).toBe(true);
@@ -92,6 +93,8 @@ describe('Phase 3 Task 3 — validator milestone review', () => {
   it('requires reasons for request-changes and reject outcomes', async () => {
     const validatorToken = await token('validator', 'val-1');
     const url = '/api/pilots/pl-active-1/milestones/ms-1/validation';
+    const pilotView = await request(app).get('/api/pilots/pl-active-1').set('Authorization', `Bearer ${validatorToken}`);
+    const submissionRevision = pilotView.body.pilot.milestones.find((item) => item.id === 'ms-1').activeSubmission.submittedAt;
     const missingReasons = await request(app)
       .post(url)
       .set('Authorization', `Bearer ${validatorToken}`)
@@ -102,7 +105,7 @@ describe('Phase 3 Task 3 — validator milestone review', () => {
     const requested = await request(app)
       .post(url)
       .set('Authorization', `Bearer ${validatorToken}`)
-      .send({ outcome: 'Request changes', reasons: ['Evidence hash mismatch must be resolved.'] });
+      .send({ outcome: 'Request changes', reasons: ['Evidence hash mismatch must be resolved.'], submissionRevision });
     expect(requested.status).toBe(200);
     expect(requested.body.milestone.status).toBe('ChangesRequested');
     expect(requested.body.milestone.validation.reasons).toContain('Evidence hash mismatch must be resolved.');
@@ -111,6 +114,8 @@ describe('Phase 3 Task 3 — validator milestone review', () => {
   it('requires reasons when rejecting a milestone', async () => {
     const validatorToken = await token('validator', 'val-1');
     const url = '/api/pilots/pl-active-1/milestones/ms-1/validation';
+    const pilotView = await request(app).get('/api/pilots/pl-active-1').set('Authorization', `Bearer ${validatorToken}`);
+    const submissionRevision = pilotView.body.pilot.milestones.find((item) => item.id === 'ms-1').activeSubmission.submittedAt;
     const missingReasons = await request(app)
       .post(url)
       .set('Authorization', `Bearer ${validatorToken}`)
@@ -121,7 +126,7 @@ describe('Phase 3 Task 3 — validator milestone review', () => {
     const rejected = await request(app)
       .post(url)
       .set('Authorization', `Bearer ${validatorToken}`)
-      .send({ outcome: 'Reject', reasons: ['The submitted readings conflict with the evidence.'] });
+      .send({ outcome: 'Reject', reasons: ['The submitted readings conflict with the evidence.'], submissionRevision });
     expect(rejected.status).toBe(200);
     expect(rejected.body.milestone.status).toBe('Rejected');
   });
@@ -133,5 +138,22 @@ describe('Phase 3 Task 3 — validator milestone review', () => {
       .set('Authorization', `Bearer ${startupToken}`)
       .send({ reviews: [] });
     expect(response.status).toBe(403);
+  });
+
+  it('rejects malformed KPI reviews and non-text validation reasons', async () => {
+    const validatorToken = await token('validator', 'val-1');
+    const badReview = await request(app)
+      .post('/api/pilots/pl-active-1/milestones/ms-1/kpi-reviews')
+      .set('Authorization', `Bearer ${validatorToken}`)
+      .send({ reviews: [null] });
+    expect(badReview.status).toBe(400);
+    expect(badReview.body.code).toBe('INVALID_KPI_REVIEW');
+
+    const badReason = await request(app)
+      .post('/api/pilots/pl-active-1/milestones/ms-1/validation')
+      .set('Authorization', `Bearer ${validatorToken}`)
+      .send({ outcome: 'Reject', reasons: [null] });
+    expect(badReason.status).toBe(400);
+    expect(badReason.body.code).toBe('INVALID_REASONS');
   });
 });

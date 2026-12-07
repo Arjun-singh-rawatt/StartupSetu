@@ -12,6 +12,7 @@ export async function createTempEnv() {
   process.env.UPLOADS_DIR = uploadsDir;
   process.env.DEMO_MODE = 'true';
   process.env.SESSION_SECRET = 'test-secret-key';
+  process.env.ADMIN_DEMO_CODE = 'test-admin-demo-code';
 
   clearStoreCache();
   await resetStoreFiles();

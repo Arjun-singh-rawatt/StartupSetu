@@ -4,10 +4,11 @@ import { StatusBadge } from '../components/StatusBadge.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 
 export function MyApplicationsPage() {
-  const { data, loading } = useApi('/api/proposals');
+  const { data, loading, error } = useApi('/api/proposals');
   const proposals = data?.proposals || [];
 
   if (loading) return <div className="text-sm text-slate-500 py-8">Loading applications...</div>;
+  if (error) return <EmptyState title="Applications could not be loaded" description={error.message} />;
   if (proposals.length === 0) {
     return <EmptyState title="No applications yet" description="Discover open challenges and submit your first proposal." />;
   }

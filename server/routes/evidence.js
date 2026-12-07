@@ -40,10 +40,17 @@ export function createEvidenceRouter() {
         throw new AppError(404, 'FILE_NOT_FOUND', 'Evidence file not found');
       }
       const safeName = path.basename(evidence.originalName).replace(/[\r\n"\\]/g, '_');
+      const fallbackName = safeName.replace(/[^\x20-\x7E]/g, '_');
+      const encodedName = encodeURIComponent(safeName).replace(/[!'()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
       res.setHeader('Content-Type', evidence.mime || 'application/octet-stream');
-      res.setHeader('Content-Disposition', `inline; filename="${safeName}"`);
+      res.setHeader('Content-Disposition', `inline; filename="${fallbackName}"; filename*=UTF-8''${encodedName}`);
       res.sendFile(filePath, (err) => {
-        if (err && !res.headersSent) next(err);
+        if (!err) return;
+        if (res.headersSent) {
+          res.destroy(err);
+        } else {
+          next(err);
+        }
       });
     } catch (err) {
       next(err);

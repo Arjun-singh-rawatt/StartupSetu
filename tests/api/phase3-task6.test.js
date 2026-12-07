@@ -143,7 +143,7 @@ describe('Phase 3 Task 6 — cross-role pilot execution and N6-N11', () => {
     const requestChanges = await request(app)
       .post(`/api/pilots/${pilotId}/milestones/${firstMilestoneId}/validation`)
       .set('Authorization', `Bearer ${validatorToken}`)
-      .send({ outcome: 'Request changes', reasons: ['Replace the incomplete sensor export and submit a corrected uptime sample.'] });
+      .send({ outcome: 'Request changes', reasons: ['Replace the incomplete sensor export and submit a corrected uptime sample.'], submissionRevision: submittedMilestone.activeSubmission.submittedAt });
     expect(requestChanges.body.milestone.status).toBe('ChangesRequested');
 
     const startupChangesRefresh = await request(app).get(`/api/pilots/${pilotId}`).set('Authorization', `Bearer ${startupBToken}`);
@@ -183,7 +183,7 @@ describe('Phase 3 Task 6 — cross-role pilot execution and N6-N11', () => {
     const validated = await request(app)
       .post(`/api/pilots/${pilotId}/milestones/${firstMilestoneId}/validation`)
       .set('Authorization', `Bearer ${validatorToken}`)
-      .send({ outcome: 'Validate', checklist: { evidenceRelevant: true, datesConsistent: true, readingsPlausible: true, noIntegrityMismatch: true } });
+      .send({ outcome: 'Validate', checklist: { evidenceRelevant: true, datesConsistent: true, readingsPlausible: true, noIntegrityMismatch: true }, submissionRevision: rework.activeSubmission.submittedAt });
     expect(validated.status).toBe(200);
     expect(validated.body.milestone.status).toBe('Validated');
 

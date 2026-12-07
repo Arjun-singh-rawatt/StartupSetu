@@ -7,6 +7,7 @@ import { createUploadMiddleware, computeFileSha256, resolveSafeUploadPath } from
 import { mutate, nextId } from '../store/store.js';
 import { transitionMilestone, transitionPilot } from '../domain/stateMachine.js';
 import { getConfig } from '../config.js';
+import { computeDecisionPack } from '../domain/decisionPack.js';
 
 function getVisiblePilots(store, actor) {
   const pilots = store.pilots || [];
@@ -65,6 +66,7 @@ function expandPilot(store, pilot) {
       : null,
     startup: startup ? { id: startup.id, name: startup.name } : null,
     kpiSummary: summarizePilotKpis(challenge?.kpis || [], pilot.kpiReadings || []),
+    decisionPack: computeDecisionPack(pilot, challenge, proposal),
   };
 }
 
@@ -152,14 +154,24 @@ function normalizeKpiReading(reading, challenge, pilot, milestone, store) {
   if (!reading || typeof reading !== 'object') throw new AppError(400, 'INVALID_KPI_READING', 'Each KPI reading must be an object');
   const kpi = (challenge.kpis || []).find((item) => item.id === reading.kpiId);
   if (!kpi) throw new AppError(400, 'INVALID_KPI', `Unknown KPI '${reading.kpiId}'`);
+  if (reading.value === null || typeof reading.value === 'boolean' || typeof reading.value === 'object'
+    || (typeof reading.value === 'string' && !reading.value.trim())) {
+    throw new AppError(400, 'INVALID_KPI_VALUE', `Invalid numeric value for KPI '${reading.kpiId}'`);
+  }
   const value = Number(reading.value);
   if (!Number.isFinite(value)) throw new AppError(400, 'INVALID_KPI_VALUE', `Invalid numeric value for KPI '${reading.kpiId}'`);
-  const measuredAt = reading.measuredAt ? new Date(reading.measuredAt) : new Date();
+  const measuredAtInput = reading.measuredAt;
+  const isDateOnly = typeof measuredAtInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(measuredAtInput);
+  const measuredAt = measuredAtInput ? new Date(measuredAtInput) : new Date();
   if (Number.isNaN(measuredAt.getTime())) throw new AppError(400, 'INVALID_MEASURED_AT', `Invalid measuredAt for KPI '${reading.kpiId}'`);
   let evidenceId = null;
   if (reading.evidenceId) {
     const evidence = (store.evidences || []).find((item) => item.id === reading.evidenceId);
-    if (!evidence || evidence.pilotId !== pilot.id || evidence.milestoneId !== milestone.id) {
+    const workingSubmission = milestone.status === 'ChangesRequested'
+      ? milestone.resubmissionDraft
+      : milestone.submission;
+    if (!evidence || evidence.pilotId !== pilot.id || evidence.milestoneId !== milestone.id
+      || !workingSubmission?.evidenceIds?.includes(evidence.id)) {
       throw new AppError(400, 'INVALID_EVIDENCE', 'KPI evidence must belong to this pilot milestone');
     }
     evidenceId = evidence.id;
@@ -169,7 +181,7 @@ function normalizeKpiReading(reading, challenge, pilot, milestone, store) {
     kpiId: kpi.id,
     milestoneId: milestone.id,
     value,
-    measuredAt: measuredAt.toISOString(),
+    measuredAt: isDateOnly ? measuredAtInput : measuredAt.toISOString(),
     note: String(reading.note || '').trim(),
     evidenceId,
     review: null,
@@ -367,6 +379,10 @@ export function createPilotsRouter() {
     try {
       const inputs = Array.isArray(req.body?.reviews) ? req.body.reviews : [];
       if (!inputs.length) throw new AppError(400, 'REVIEWS_REQUIRED', 'At least one KPI review is required');
+      if (inputs.some((input) => !input || typeof input !== 'object' || Array.isArray(input)
+        || typeof input.readingId !== 'string' || !input.readingId.trim())) {
+        throw new AppError(400, 'INVALID_KPI_REVIEW', 'Each KPI review must include a readingId');
+      }
       const { result } = await mutate((draft) => {
         const pilot = findVisiblePilot(draft, req.actor, req.params.pilotId);
         if (!pilot) throw new AppError(404, 'NOT_FOUND', 'Pilot not found');
@@ -410,8 +426,11 @@ export function createPilotsRouter() {
       const outcome = req.body?.outcome;
       const allowedOutcomes = new Set(['Validate', 'Request changes', 'Reject']);
       if (!allowedOutcomes.has(outcome)) throw new AppError(400, 'INVALID_VALIDATION_OUTCOME', 'Select Validate, Request changes, or Reject');
+      if (Array.isArray(req.body?.reasons) && req.body.reasons.some((reason) => typeof reason !== 'string')) {
+        throw new AppError(400, 'INVALID_REASONS', 'Each reason must be text');
+      }
       const reasons = Array.isArray(req.body?.reasons)
-        ? req.body.reasons.map((reason) => String(reason).trim()).filter(Boolean)
+        ? req.body.reasons.map((reason) => reason.trim()).filter(Boolean)
         : String(req.body?.reasons || '').split(/\r?\n/).map((reason) => reason.trim()).filter(Boolean);
       if (outcome !== 'Validate' && reasons.length === 0) {
         throw new AppError(400, 'REASONS_REQUIRED', 'Reasons are required to request changes or reject a milestone');
@@ -423,6 +442,9 @@ export function createPilotsRouter() {
         const milestone = (pilot.milestones || []).find((item) => item.id === req.params.milestoneId);
         if (!milestone) throw new AppError(404, 'NOT_FOUND', 'Milestone not found');
         if (milestone.status !== 'Submitted') throw new AppError(409, 'MILESTONE_NOT_SUBMITTED', 'Only submitted milestones can be validated');
+        if (!req.body?.submissionRevision || req.body.submissionRevision !== milestone.submission?.submittedAt) {
+          throw new AppError(409, 'SUBMISSION_CHANGED', 'This milestone submission changed. Refresh and review the current submission.');
+        }
         const evidenceChecks = await verifyMilestoneEvidence(draft, milestone);
 
         if (outcome === 'Validate') {
@@ -473,7 +495,9 @@ export function createPilotsRouter() {
         const pilot = findVisiblePilot(draft, req.actor, req.params.pilotId);
         if (!pilot) throw new AppError(404, 'NOT_FOUND', 'Pilot not found');
         if (pilot.status === 'Terminated') throw new AppError(409, 'PILOT_TERMINATED', 'Payments are blocked for a terminated pilot');
-        if (pilot.status !== 'Active') throw new AppError(409, 'PILOT_NOT_ACTIVE', 'Payments can only be released for an active pilot');
+        if (!['Active', 'Completed', 'Decided'].includes(pilot.status)) {
+          throw new AppError(409, 'PILOT_NOT_PAYABLE', 'Payments can only be released before termination');
+        }
         const milestone = (pilot.milestones || []).find((item) => item.id === req.params.milestoneId);
         if (!milestone) throw new AppError(404, 'NOT_FOUND', 'Milestone not found');
         if (milestone.payment) throw new AppError(409, 'PAYMENT_ALREADY_RELEASED', 'Payment has already been released for this milestone');
@@ -525,6 +549,158 @@ export function createPilotsRouter() {
         details: { reason },
       });
       res.json({ pilot: result });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/:pilotId/complete', requireRole('officer'), async (req, res, next) => {
+    try {
+      const { result } = await mutate((draft) => {
+        const pilot = findVisiblePilot(draft, req.actor, req.params.pilotId);
+        if (!pilot) throw new AppError(404, 'NOT_FOUND', 'Pilot not found');
+        if (pilot.status !== 'Active') throw new AppError(409, 'PILOT_NOT_ACTIVE', 'Only active pilots can be completed');
+        if (!(pilot.milestones || []).length
+          || pilot.milestones.some((milestone) => !['Validated', 'PaymentReleased'].includes(milestone.status))) {
+          throw new AppError(409, 'MILESTONES_NOT_VALIDATED', 'Every milestone must be validated before completing the pilot');
+        }
+        transitionPilot(pilot, 'Completed');
+        pilot.completedAt = new Date().toISOString();
+        return pilot;
+      }, {
+        actorRole: req.actor.role,
+        actorId: req.actor.personaId,
+        action: 'PILOT_COMPLETED',
+        entityType: 'pilot',
+        entityId: req.params.pilotId,
+      });
+      const store = await getStore();
+      res.json({ pilot: expandPilot(store, result) });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/:pilotId/decision', requireRole('officer'), async (req, res, next) => {
+    try {
+      const outcome = req.body?.outcome;
+      if (!['Scale', 'Extend', 'DoNotScale'].includes(outcome)) {
+        throw new AppError(400, 'INVALID_DECISION', 'Choose Scale, Extend, or Do not scale');
+      }
+      const justification = typeof req.body?.justification === 'string' ? req.body.justification.trim() : '';
+      if (!justification) throw new AppError(400, 'JUSTIFICATION_REQUIRED', 'A decision justification is required');
+      let catalogEntryId = null;
+
+      const { result } = await mutate((draft) => {
+        const pilot = findVisiblePilot(draft, req.actor, req.params.pilotId);
+        if (!pilot) throw new AppError(404, 'NOT_FOUND', 'Pilot not found');
+        if (!['Completed', 'Terminated'].includes(pilot.status)) {
+          throw new AppError(409, 'PILOT_NOT_READY_FOR_DECISION', 'Complete all pilot milestones before recording a decision');
+        }
+        if (pilot.status === 'Terminated' && outcome !== 'DoNotScale') {
+          throw new AppError(409, 'TERMINATED_PILOT_DECISION', 'A terminated pilot can only be marked Do not scale');
+        }
+        if (pilot.status === 'Completed' && (!(pilot.milestones || []).length
+          || pilot.milestones.some((milestone) => !['Validated', 'PaymentReleased'].includes(milestone.status)))) {
+          throw new AppError(409, 'MILESTONES_NOT_VALIDATED', 'Every milestone must be validated before recording a decision');
+        }
+
+        const challenge = (draft.challenges || []).find((item) => item.id === pilot.challengeId);
+        const proposal = (draft.proposals || []).find((item) => item.id === pilot.proposalId);
+        const pack = computeDecisionPack(pilot, challenge, proposal);
+        if (outcome !== pack.recommendation.outcome && !justification) {
+          throw new AppError(400, 'JUSTIFICATION_REQUIRED', 'A justification is required when overriding the recommendation');
+        }
+
+        const extensionInputs = outcome === 'Extend' ? req.body?.extensionMilestones : [];
+        if (outcome === 'Extend' && (!Array.isArray(extensionInputs) || extensionInputs.length === 0)) {
+          throw new AppError(400, 'EXTENSION_MILESTONES_REQUIRED', 'Add at least one milestone for an extension');
+        }
+        const extensionMilestones = (extensionInputs || []).map((input) => {
+          if (!input || typeof input.name !== 'string' || !input.name.trim()) {
+            throw new AppError(400, 'INVALID_EXTENSION_MILESTONE', 'Each extension milestone needs a name');
+          }
+          const amount = Number(input.amount);
+          const dueWeek = Number(input.dueWeek);
+          if (!Number.isFinite(amount) || amount < 0 || !Number.isInteger(dueWeek) || dueWeek < 1) {
+            throw new AppError(400, 'INVALID_EXTENSION_MILESTONE', 'Each extension milestone needs a non-negative amount and positive due week');
+          }
+          return {
+            id: nextId('ms'),
+            name: input.name.trim(),
+            amount,
+            dueWeek,
+            status: 'Pending',
+            submission: null,
+            validation: null,
+            payment: null,
+            history: [],
+          };
+        });
+
+        const at = new Date().toISOString();
+        const decision = {
+          pilotId: pilot.id,
+          outcome,
+          justification,
+          pack,
+          by: req.actor.personaId,
+          at,
+        };
+        pilot.decisionHistory ||= [];
+        pilot.decisionHistory.push(decision);
+        pilot.decision = decision;
+
+        if (outcome === 'Extend') {
+          transitionPilot(pilot, 'Active');
+          pilot.milestones.push(...extensionMilestones);
+          pilot.extensionBudget = (Number(pilot.extensionBudget) || 0)
+            + extensionMilestones.reduce((sum, milestone) => sum + milestone.amount, 0);
+        } else {
+          transitionPilot(pilot, 'Decided');
+          if (outcome === 'Scale') {
+            draft.catalogEntries ||= [];
+            if (draft.catalogEntries.some((entry) => entry.pilotId === pilot.id)) {
+              throw new AppError(409, 'CATALOG_ENTRY_EXISTS', 'A catalog entry already exists for this pilot');
+            }
+            const startup = (draft.startups || []).find((item) => item.id === pilot.startupId);
+            catalogEntryId = nextId('cat');
+            decision.catalogEntryId = catalogEntryId;
+            draft.catalogEntries.push({
+              id: catalogEntryId,
+              pilotId: pilot.id,
+              departmentId: pilot.departmentId,
+              startupId: pilot.startupId,
+              startupName: startup?.name || 'Startup',
+              title: pilot.title,
+              sector: challenge?.sector || 'Unspecified',
+              summary: proposal?.proposedSolution || proposal?.solutionTitle || pilot.title,
+              kpiOutcomes: pack.kpis.map((kpi) => ({
+                id: kpi.id,
+                name: kpi.name,
+                unit: kpi.unit,
+                value: kpi.value,
+                target: kpi.target,
+                achievementPct: kpi.achievementPct,
+                validatorOutcomes: kpi.validatorOutcomes,
+              })),
+              cost: pack.budget.approved,
+              validatedBy: [...new Set((pilot.milestones || []).map((milestone) => milestone.validation?.by).filter(Boolean))].join(', '),
+              createdAt: at,
+            });
+          }
+        }
+        return pilot;
+      }, {
+        actorRole: req.actor.role,
+        actorId: req.actor.personaId,
+        action: 'PILOT_DECISION_RECORDED',
+        entityType: 'pilot',
+        entityId: req.params.pilotId,
+        get details() { return { outcome, justification, catalogEntryId }; },
+      });
+      const store = await getStore();
+      res.json({ pilot: expandPilot(store, result) });
     } catch (err) {
       next(err);
     }

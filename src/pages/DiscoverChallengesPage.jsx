@@ -8,7 +8,7 @@ import { EmptyState } from '../components/EmptyState.jsx';
 
 export function DiscoverChallengesPage({ onApplied }) {
   const { addToast } = useToast();
-  const { data, loading } = useApi('/api/challenges');
+  const { data, loading, error } = useApi('/api/challenges');
   const [applyingTo, setApplyingTo] = useState(null);
   const [solutionTitle, setSolutionTitle] = useState('');
   const [proposedSolution, setProposedSolution] = useState('');
@@ -54,6 +54,7 @@ export function DiscoverChallengesPage({ onApplied }) {
   }
 
   if (loading) return <div className="text-sm text-slate-500 py-8">Loading challenges...</div>;
+  if (error) return <EmptyState title="Challenges could not be loaded" description={error.message} />;
   if (challenges.length === 0) return <EmptyState title="No open challenges" description="Check back soon for new ministry challenges." />;
 
   return (
